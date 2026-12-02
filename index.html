@@ -1,0 +1,4347 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>합격앱</title><script>window.__errs=[];window.__showError=function(msg,stack){window.__errs.push(String(msg));var box=document.getElementById('__err');if(!box){box=document.createElement('pre');box.id='__err';box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 16px;background:#2A1508;color:#FFB46B;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:70vh;overflow:auto';(document.body||document.documentElement).appendChild(box);}box.textContent+='⚠️ '+msg+(stack?'\n'+stack:'')+'\n\n';};window.addEventListener('error',function(e){window.__showError(e.message+' (줄 '+e.lineno+':'+e.colno+')',e.error&&e.error.stack);});window.addEventListener('unhandledrejection',function(e){window.__showError('Promise: '+(e.reason&&e.reason.message||e.reason));});</script><style>
+:root{
+  --bg:#0E1012; --card:#181B1F; --inner:#22262B; --line:#2A2F35;
+  --text:#F2F4F5; --sub:#A1A8B0; --dim:#8A929B;
+  --study:#A6E35A; --exam2:#7CC0FF; --review:#C8A6FF; --warn:#FF9F43; --warn2:#FFB46B; --memo:#FFD166; --cat:#F5B451;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top)}
+button,input,textarea,select{font-family:inherit}
+input[type=date],input[type=time]{color-scheme:dark}
+.num{font-variant-numeric:tabular-nums}
+#screen{padding:20px 20px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:520px;margin:0 auto}
+h1{font-size:22px;font-weight:700;margin:4px 0}
+.sec{font-size:12px;color:var(--sub);margin-top:8px}
+.card{background:var(--card);border-radius:16px;display:flex;flex-direction:column}
+.row{min-height:52px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--inner)}
+.row:last-child{border-bottom:0}
+.col{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lbl{font-size:15px}
+.hint{font-size:11px;color:var(--dim)}
+.field{background:var(--inner);border:0;border-radius:8px;color:var(--text);padding:6px 8px;font-size:14px;min-height:34px}
+.days{padding:12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{height:44px;border-radius:12px;border:0;font-size:14px;font-weight:600;background:var(--inner);color:var(--dim)}
+.day.on{background:var(--study);color:var(--bg)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border-radius:10px;border:0;background:var(--inner);color:var(--text);font-size:18px}
+.step .v{width:64px;text-align:center;font-size:15px;font-weight:600}
+.sw{width:50px;height:30px;border-radius:15px;border:0;padding:3px;background:#3A4047;display:flex;justify-content:flex-start;flex-shrink:0}
+.sw.on{background:var(--study);justify-content:flex-end}
+.sw span{width:24px;height:24px;border-radius:12px;background:var(--text);display:block}
+.phrase{min-height:48px;padding:0 4px 0 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--inner)}
+.phrase span{flex:1;font-size:14px;line-height:1.4}
+.x{width:44px;height:44px;border:0;background:transparent;color:var(--dim);flex-shrink:0}
+.addrow{display:flex;gap:8px;padding:12px}
+.addrow input{flex:1;min-width:0;height:44px;background:var(--inner);border:0;border-radius:10px;color:var(--text);padding:0 12px;font-size:14px}
+.addrow button{height:44px;padding:0 14px;border-radius:10px;border:0;font-size:14px;font-weight:700}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px}
+.link{background:var(--card);border-radius:16px;min-height:64px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text);border:0;width:100%;text-align:left;font-size:15px}
+.muted{color:var(--dim)}
+#tabs{position:fixed;left:0;right:0;bottom:0;border-top:1px solid var(--inner);background:#121417;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#tabs button{height:62px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:11px}
+#tabs button.on{color:var(--study)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2A2F35;color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.big{font-size:32px;font-weight:700;letter-spacing:-.5px}
+.placeholder{padding:60px 20px;text-align:center;color:var(--dim);font-size:15px;line-height:1.6}
+.bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>div{height:7px;border-radius:4px}
+.primary{height:56px;border-radius:18px;border:0;background:var(--study);color:var(--bg);font-size:18px;font-weight:700;width:100%}
+.ghostbtn{height:44px;border:0;background:transparent;color:var(--dim);font-size:14px;width:100%}
+.iconbtn{width:44px;height:44px;flex-shrink:0;border-radius:22px;background:var(--card);border:0;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px}
+.seg button{height:38px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--sub);font-size:14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;font-weight:500}
+.presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.presets button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:13px;font-weight:600;padding:0}
+.ring{position:relative;width:212px;height:212px;align-self:center}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.clock{font-size:48px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two button{height:52px;border-radius:16px;font-size:16px;font-weight:700;border:0}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat3>div{display:flex;flex-direction:column}
+.stat3 .k{font-size:11px;color:var(--sub)}
+.stat3 .v{font-size:16px;font-weight:700}
+textarea.note{background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:12px 14px;font-size:15px;line-height:1.5;resize:none;width:100%;min-height:96px}
+.tag{font-size:12px;padding:4px 10px;border-radius:12px}
+</style>
+<meta name="theme-color" content="#0E1012">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="합격앱">
+<meta name="description" content="퇴근 후 저녁 공부를 이어가게 도와주는 공부 동기부여 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script>
+var __defs = {}, __cache = {};
+function require(p) {
+  var n = String(p).replace(/^\.\//, "").replace(/\.js$/, "");
+  if (__cache[n]) return __cache[n].exports;
+  if (!__defs[n]) throw new Error("없는 모듈: " + n);
+  var m = { exports: {} };
+  __cache[n] = m;
+  __defs[n](m, m.exports);
+  return m.exports;
+}
+__defs["dates"]=function(module,exports){
+// dates.js — 날짜 계산 (순수 함수, Scriptable API 사용 안 함)
+// 모든 날짜는 "YYYY-MM-DD" 문자열로 다룬다. 내부 계산은 UTC 자정 기준 일(day) 번호로 해서
+// 서머타임·시간대 영향을 받지 않게 한다.
+
+const DAY_MS = 86400000;
+const WEEKDAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"]; // index 0 = 월
+
+function pad2(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+/** Date(기기 현지 시각) → "YYYY-MM-DD" */
+function toDateStr(date) {
+  return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
+}
+
+/** 오늘 날짜 문자열. now를 넘기면 그 시각 기준 */
+function today(now) {
+  return toDateStr(now || new Date());
+}
+
+function isValidDateStr(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+
+/** "YYYY-MM-DD" → 1970-01-01부터의 일 번호 */
+function dayNum(s) {
+  if (!isValidDateStr(s)) throw new Error("잘못된 날짜: " + s);
+  const [y, m, d] = s.split("-").map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
+}
+
+function fromDayNum(n) {
+  const t = new Date(n * DAY_MS);
+  return t.getUTCFullYear() + "-" + pad2(t.getUTCMonth() + 1) + "-" + pad2(t.getUTCDate());
+}
+
+function addDays(s, n) {
+  return fromDayNum(dayNum(s) + n);
+}
+
+/** b - a (일). a가 오늘, b가 시험일이면 남은 날 수 */
+function diffDays(a, b) {
+  return dayNum(b) - dayNum(a);
+}
+
+/** 요일 index: 월=0 … 일=6 */
+function weekdayIndex(s) {
+  // 1970-01-01은 목요일(index 3)
+  return (((dayNum(s) + 3) % 7) + 7) % 7;
+}
+
+function weekdayName(s) {
+  return WEEKDAY_NAMES[weekdayIndex(s)];
+}
+
+/** 그 주 월요일 */
+function weekStart(s) {
+  return addDays(s, -weekdayIndex(s));
+}
+
+/** 그 주 월~일 7개 날짜 */
+function weekDates(s) {
+  const mon = weekStart(s);
+  const out = [];
+  for (let i = 0; i < 7; i++) out.push(addDays(mon, i));
+  return out;
+}
+
+/** 오늘 포함 이번 주 남은 날 수 (월=7 … 일=1) */
+function daysLeftInWeek(s) {
+  return 7 - weekdayIndex(s);
+}
+
+/** D-day 숫자: 시험일 - 오늘. 양수면 남음, 0이면 당일, 음수면 지남 */
+function dDay(todayStr, targetStr) {
+  return diffDays(todayStr, targetStr);
+}
+
+/** 표기: D-213 / D-DAY / D+3 */
+function formatDDay(n) {
+  if (n > 0) return "D-" + n;
+  if (n === 0) return "D-DAY";
+  return "D+" + -n;
+}
+
+/**
+ * 남은 저녁: 오늘부터 시험일 "전날"까지 중 studyDays(월~일 bool 7개)에 켜진 요일 수.
+ * 요일이 전부 켜져 있으면 dDay와 같다.
+ */
+function remainingEvenings(todayStr, examStr, studyDays) {
+  const start = dayNum(todayStr);
+  const end = dayNum(examStr); // 이 날은 제외
+  if (end <= start) return 0;
+  const days = Array.isArray(studyDays) && studyDays.length === 7 ? studyDays : [true, true, true, true, true, true, true];
+  const onCount = days.filter(Boolean).length;
+  if (onCount === 0) return 0;
+
+  const total = end - start;
+  const fullWeeks = Math.floor(total / 7);
+  let count = fullWeeks * onCount;
+  const startWd = weekdayIndex(todayStr);
+  for (let i = 0; i < total % 7; i++) {
+    if (days[(startWd + i) % 7]) count++;
+  }
+  return count;
+}
+
+/**
+ * 지금 기준이 되는 시험. 1차 시험일까지(당일 포함)는 1차, 그 다음 날부터는 2차.
+ * 반환: { round: 1|2, date, dDay, evenings }
+ */
+function currentExam(settings, todayStr) {
+  const s = settings || {};
+  const useFirst = !s.exam2Date || (s.exam1Date && dayNum(todayStr) <= dayNum(s.exam1Date));
+  const round = useFirst ? 1 : 2;
+  const date = round === 1 ? s.exam1Date : s.exam2Date;
+  return {
+    round: round,
+    date: date,
+    dDay: dDay(todayStr, date),
+    evenings: remainingEvenings(todayStr, date, s.studyDays),
+  };
+}
+
+/** "18:30" → { h: 18, m: 30 } */
+function parseTime(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ""));
+  if (!m) return null;
+  const h = Number(m[1]);
+  const mi = Number(m[2]);
+  if (h > 23 || mi > 59) return null;
+  return { h: h, m: mi };
+}
+
+module.exports = {
+  WEEKDAY_NAMES,
+  toDateStr,
+  today,
+  isValidDateStr,
+  dayNum,
+  fromDayNum,
+  addDays,
+  diffDays,
+  weekdayIndex,
+  weekdayName,
+  weekStart,
+  weekDates,
+  daysLeftInWeek,
+  dDay,
+  formatDDay,
+  remainingEvenings,
+  currentExam,
+  parseTime,
+};
+
+};
+__defs["defaults"]=function(module,exports){
+// defaults.js — 첫 실행 기본 데이터 (순수 함수)
+
+const DATA_VERSION = 1;
+
+const DEFAULT_POSTPONE_PHRASES = [
+  "지금 쉬면, 7월의 내가 대신 공부해야 해.",
+  "합격하고 마음껏 쉬자. 오늘은 아니야.",
+  "딱 10분만 하고 그다음에 결정해.",
+  "오늘의 핑계가 내년에 시험을 또 보게 만든다.",
+];
+
+const SUBJECTS = [
+  { id: "acc", name: "회계원리", short: "회계원리", round: 1 },
+  { id: "fac", name: "공동주택시설개론", short: "시설개론", round: 1 },
+  { id: "civ", name: "민법", short: "민법", round: 1 },
+  { id: "law", name: "주택관리관계법규", short: "관계법규", round: 2 },
+  { id: "prac", name: "공동주택관리실무", short: "관리실무", round: 2 },
+];
+
+function defaultSettings(todayStr) {
+  return {
+    exam1Date: "2027-07-03",
+    exam2Date: "2027-10-02",
+    studyDays: [true, true, true, true, true, true, true],
+    dayMinGoal: 25,
+    reviewMinGoal: 15,
+    weekMinGoalHours: 7,
+    race: { startDate: todayStr, target1Hours: 400, target2Hours: 250 },
+    alarms: {
+      checkin: { on: true, time: "18:30" },
+      reminder: { on: true, time: "21:00" },
+      deadline: { on: true, time: "23:00" },
+      weekly: { on: true, weekday: 7, time: "20:00" },
+    },
+    postponePhrases: DEFAULT_POSTPONE_PHRASES.slice(),
+    requireReasonToPostpone: true,
+    whyIPass: "",
+    quotes: { useDefault: true, mine: [] },
+  };
+}
+
+function defaultWeekPlan() {
+  return [
+    { subjects: ["acc"], weeklyReview: false, freePick: 0 },
+    { subjects: ["fac"], weeklyReview: false, freePick: 0 },
+    { subjects: ["civ"], weeklyReview: false, freePick: 0 },
+    { subjects: ["law"], weeklyReview: false, freePick: 0 },
+    { subjects: ["prac"], weeklyReview: false, freePick: 0 },
+    { subjects: [], weeklyReview: false, freePick: 3 },
+    { subjects: [], weeklyReview: true, freePick: 2 },
+  ];
+}
+
+/** 첫 실행 데이터. todayStr = "YYYY-MM-DD" (레이스 시작일로 쓴다) */
+function createDefaultData(todayStr) {
+  return {
+    version: DATA_VERSION,
+    settings: defaultSettings(todayStr),
+    subjects: SUBJECTS.map((s) => Object.assign({}, s)),
+    weekPlan: defaultWeekPlan(),
+    sessions: [],
+    journals: [],
+    postpones: [],
+    scores: [],
+    cards: [], // 암기 카드는 빈 상태로 시작
+    ui: { lastCardSubject: "civ", lastCardUnit: "", activeTimer: null, lastTimerSubject: null, todayPick: null, welcomed: false, queue: null, rest: null, timerPrefs: null },
+  };
+}
+
+module.exports = {
+  DATA_VERSION,
+  DEFAULT_POSTPONE_PHRASES,
+  SUBJECTS,
+  defaultSettings,
+  defaultWeekPlan,
+  createDefaultData,
+};
+
+};
+__defs["quotes"]=function(module,exports){
+// quotes.js — 기본 명언 30개 (속담·직접 쓴 짧은 문장)
+
+const DEFAULT_QUOTES = [
+  "천 리 길도 한 걸음부터.",
+  "늦었다고 생각할 때가 가장 빠를 때다.",
+  "합격하고 마음껏 쉬자.",
+  "티끌 모아 태산.",
+  "낙숫물이 댓돌을 뚫는다.",
+  "시작이 반이다.",
+  "오늘 25분이 7월의 나를 살린다.",
+  "피곤한 날의 10분이 진짜 실력이다.",
+  "완벽한 하루 말고, 빠지지 않는 하루.",
+  "어제보다 한 문제 더.",
+  "내일의 나에게 미루지 말자. 내일의 나도 피곤하다.",
+  "책을 펴는 순간이 제일 어렵다. 그다음은 쉽다.",
+  "공부는 기분이 아니라 습관으로 한다.",
+  "조금씩이라도 매일. 그게 이기는 방법이다.",
+  "포기하고 싶은 날이 실력이 붙는 날이다.",
+  "외운 건 잊어도, 다시 외운 건 남는다.",
+  "퇴근 후 한 시간이 인생을 바꾼다.",
+  "지금 이 저녁도 합격까지 남은 저녁 중 하나다.",
+  "고생 끝에 낙이 온다.",
+  "구슬이 서 말이라도 꿰어야 보배.",
+  "작은 물방울이 모여 바다가 된다.",
+  "급할수록 돌아가라. 그래도 멈추지는 마라.",
+  "모르는 걸 아는 게 공부의 시작이다.",
+  "오늘 펼친 한 페이지가 시험장에서 떠오른다.",
+  "쉬는 건 합격 후에, 지금은 딱 한 단원만.",
+  "핑계는 늘 있다. 그래도 하는 사람이 붙는다.",
+  "매일 하는 사람을 이길 방법은 없다.",
+  "과락만 피하면 길이 보인다.",
+  "느려도 괜찮다. 멈추지만 않으면.",
+  "오늘의 나를 내일의 내가 고마워하게.",
+];
+
+/** 날짜별 오늘의 한 줄. 같은 날에는 같은 문장(자정에 바뀜) */
+function quoteOfDay(dateStr, list) {
+  const arr = list && list.length ? list : DEFAULT_QUOTES;
+  let h = 0;
+  for (let i = 0; i < dateStr.length; i++) h = (h * 31 + dateStr.charCodeAt(i)) >>> 0;
+  return arr[h % arr.length];
+}
+
+/** 설정에 따라 쓸 명언 목록 (기본 + 내 문장) */
+function activeQuotes(quoteSettings) {
+  const q = quoteSettings || {};
+  const mine = (q.mine || []).filter((s) => typeof s === "string" && s.trim());
+  const list = (q.useDefault === false ? [] : DEFAULT_QUOTES).concat(mine);
+  return list.length ? list : DEFAULT_QUOTES;
+}
+
+module.exports = { DEFAULT_QUOTES, quoteOfDay, activeQuotes };
+
+};
+__defs["store"]=function(module,exports){
+// store.js — data.json 읽기/쓰기, 백업, 마이그레이션
+//
+// 폰에서는 FileManager.local() (폰에만 저장, iCloud로 안 올라감)을 쓴다.
+// 테스트에서는 같은 메서드 이름을 가진 가짜 fm을 넘긴다.
+//   필요한 메서드: documentsDirectory, joinPath, fileExists, createDirectory,
+//                 readString, writeString, remove, copy
+//
+// 사용 예 (Scriptable):
+//   const defaults = importModule("lib/defaults");
+//   const dates = importModule("lib/dates");
+//   const store = importModule("lib/store").createStore({ defaults, today: dates.today() });
+//   const { data, created } = store.load();
+
+function isPlainObject(v) {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+/** target에 없는 키를 source에서 채운다 (객체만 재귀, 배열·값은 통째로). target을 수정해서 돌려준다 */
+function fillMissing(target, source) {
+  for (const key of Object.keys(source)) {
+    if (!(key in target) || target[key] === undefined) {
+      target[key] = JSON.parse(JSON.stringify(source[key]));
+    } else if (isPlainObject(target[key]) && isPlainObject(source[key])) {
+      fillMissing(target[key], source[key]);
+    }
+  }
+  return target;
+}
+
+/**
+ * 버전별 마이그레이션. 나중에 스키마를 바꾸면 여기에 단계를 추가한다:
+ *   MIGRATIONS[1] = (data) => { ...v1 → v2... ; data.version = 2; }
+ */
+const MIGRATIONS = {};
+
+/** 데이터 정리: 버전 올리기 + 빠진 필드 채우기. 반환: { data, changed } */
+function migrate(data, defaults, todayStr) {
+  const before = JSON.stringify(data);
+  const fresh = defaults.createDefaultData(todayStr);
+
+  if (!isPlainObject(data)) data = {};
+  if (typeof data.version !== "number") data.version = 1;
+
+  if (data.version > defaults.DATA_VERSION) {
+    // 더 새 버전 앱이 만든 파일 — 건드리지 않는다
+    return { data: data, changed: false, newerVersion: true };
+  }
+  while (data.version < defaults.DATA_VERSION) {
+    const step = MIGRATIONS[data.version];
+    if (!step) throw new Error("마이그레이션 없음: v" + data.version);
+    step(data);
+  }
+
+  // 배열 필드: 배열이 아니면 기본값으로
+  for (const key of ["sessions", "journals", "postpones", "scores", "cards", "subjects"]) {
+    if (!Array.isArray(data[key])) data[key] = fresh[key];
+  }
+  if (!Array.isArray(data.weekPlan) || data.weekPlan.length !== 7) data.weekPlan = fresh.weekPlan;
+  if (!isPlainObject(data.settings)) data.settings = {};
+  if (!isPlainObject(data.ui)) data.ui = {};
+  fillMissing(data, fresh);
+
+  const s = data.settings;
+  if (!Array.isArray(s.studyDays) || s.studyDays.length !== 7) s.studyDays = fresh.settings.studyDays;
+  if (!Array.isArray(s.postponePhrases)) s.postponePhrases = fresh.settings.postponePhrases;
+
+  return { data: data, changed: JSON.stringify(data) !== before };
+}
+
+function createStore(opts) {
+  const o = opts || {};
+  const defaults = o.defaults;
+  if (!defaults) throw new Error("createStore: defaults가 필요해요");
+  // eslint-disable-next-line no-undef
+  const fm = o.fm || FileManager.local();
+  const todayStr = o.today;
+  const dir = fm.joinPath(fm.documentsDirectory(), o.dirName || "hapgyeok");
+  const dataPath = fm.joinPath(dir, "data.json");
+  const backupPath = fm.joinPath(dir, "data.backup.json");
+
+  function ensureDir() {
+    if (!fm.fileExists(dir)) fm.createDirectory(dir, true);
+  }
+
+  function readJson(path) {
+    return JSON.parse(fm.readString(path));
+  }
+
+  /** 저장. 기존 data.json은 data.backup.json으로 남긴다 */
+  function save(data) {
+    ensureDir();
+    const text = JSON.stringify(data, null, 2);
+    if (fm.fileExists(dataPath)) {
+      if (fm.fileExists(backupPath)) fm.remove(backupPath);
+      fm.copy(dataPath, backupPath);
+    }
+    fm.writeString(dataPath, text);
+    return data;
+  }
+
+  /**
+   * 읽기. 파일이 없으면 기본값으로 만든다.
+   * 반환: { data, created, recovered }
+   *   created   — 이번에 새로 만들었음
+   *   recovered — "backup"(백업에서 복구) | "reset"(복구 실패, 기본값으로 새로 시작) | null
+   */
+  function load() {
+    ensureDir();
+    if (!fm.fileExists(dataPath)) {
+      const data = defaults.createDefaultData(todayStr);
+      save(data);
+      return { data: data, created: true, recovered: null };
+    }
+
+    let data;
+    let recovered = null;
+    try {
+      data = readJson(dataPath);
+    } catch (e) {
+      // 망가진 파일은 지우지 않고 따로 남겨둔다
+      const corruptPath = fm.joinPath(dir, "data.corrupt-" + Date.now() + ".json");
+      fm.copy(dataPath, corruptPath);
+      try {
+        data = readJson(backupPath);
+        recovered = "backup";
+      } catch (e2) {
+        data = defaults.createDefaultData(todayStr);
+        recovered = "reset";
+      }
+      fm.remove(dataPath); // 망가진 파일이 백업을 덮어쓰지 않게
+      fm.writeString(dataPath, JSON.stringify(data, null, 2));
+    }
+
+    const m = migrate(data, defaults, todayStr);
+    if (m.changed) save(m.data);
+    return { data: m.data, created: false, recovered: recovered };
+  }
+
+  /** 읽고 → fn(data)로 고치고 → 저장 */
+  function update(fn) {
+    const data = load().data;
+    const ret = fn(data);
+    save(data);
+    return ret === undefined ? data : ret;
+  }
+
+  return {
+    dir: dir,
+    dataPath: dataPath,
+    backupPath: backupPath,
+    load: load,
+    save: save,
+    update: update,
+  };
+}
+
+module.exports = { createStore, migrate, fillMissing, MIGRATIONS };
+
+};
+__defs["plan"]=function(module,exports){
+// plan.js — 요일별 계획 → 오늘 할 것, 세션 합계, 연속 기록 (순수 함수)
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+
+function subjectShort(data, id) {
+  const s = (data.subjects || []).find((x) => x.id === id);
+  return s ? s.short : id;
+}
+
+/** 그날 계획. label 예: "민법", "이번 주 과목 중 3과목", "이번 주 복습 + 2과목" */
+function dayPlan(data, dateStr) {
+  const p = (data.weekPlan || [])[dates.weekdayIndex(dateStr)] || { subjects: [], weeklyReview: false, freePick: 0 };
+  const parts = (p.subjects || []).map((id) => subjectShort(data, id));
+  if (p.weeklyReview) parts.push("이번 주 복습");
+  if (p.freePick > 0) {
+    parts.push(parts.length ? p.freePick + "과목" : "이번 주 과목 중 " + p.freePick + "과목");
+  }
+  return {
+    subjects: (p.subjects || []).slice(),
+    weeklyReview: !!p.weeklyReview,
+    freePick: p.freePick || 0,
+    label: parts.join(" + "),
+    empty: parts.length === 0,
+  };
+}
+
+/** 그날 세션 분 합계. kind를 주면 "study"/"review"만 */
+function minutesOn(sessions, dateStr, kind) {
+  let m = 0;
+  for (const s of sessions || []) {
+    if (s.date === dateStr && (!kind || s.kind === kind)) m += Number(s.minutes) || 0;
+  }
+  return m;
+}
+
+/** 이번 주(월~일) 전체 세션 분 합계 */
+function weekMinutes(sessions, dateStr) {
+  const from = dates.weekStart(dateStr);
+  const to = dates.addDays(from, 6);
+  let m = 0;
+  for (const s of sessions || []) {
+    if (s.date >= from && s.date <= to) m += Number(s.minutes) || 0;
+  }
+  return m;
+}
+
+/** 그날 study 세션이 있는 과목 id (기록 순서대로, 중복 없이) */
+function studiedSubjects(sessions, dateStr) {
+  const out = [];
+  for (const s of sessions || []) {
+    if (s.date === dateStr && s.kind === "study" && s.subjectId && out.indexOf(s.subjectId) < 0) out.push(s.subjectId);
+  }
+  return out;
+}
+
+/**
+ * 그날 복습할 과목: 전날 실제로 공부한 과목.
+ * fallbackToPlan이면 전날 기록이 없을 때 전날 계획 과목을 쓴다 (미래 날짜 알림 문구용).
+ */
+function reviewTargets(data, dateStr, fallbackToPlan) {
+  const prev = dates.addDays(dateStr, -1);
+  const done = studiedSubjects(data.sessions, prev);
+  if (done.length || !fallbackToPlan) return done;
+  return dayPlan(data, prev).subjects;
+}
+
+function dayGoalMet(data, dateStr) {
+  return minutesOn(data.sessions, dateStr, "study") >= data.settings.dayMinGoal;
+}
+
+/**
+ * dateStr "전날"부터 거꾸로 센 연속 기록.
+ * 최소 목표를 채운 날은 +1, 공부하는 요일이 아닌데 못 채운 날은 건너뜀, 공부하는 요일에 못 채우면 끝.
+ */
+function streakBefore(data, dateStr) {
+  const studyDays = data.settings.studyDays;
+  let first = null;
+  for (const s of data.sessions || []) if (!first || s.date < first) first = s.date;
+  if (!first) return 0;
+  let n = 0;
+  let d = dates.addDays(dateStr, -1);
+  for (let i = 0; i < 3660 && d >= first; i++, d = dates.addDays(d, -1)) {
+    if (dayGoalMet(data, d)) n++;
+    else if (studyDays[dates.weekdayIndex(d)]) break;
+  }
+  return n;
+}
+
+/** 오늘 기준 연속 기록. 오늘 채웠으면 오늘까지 포함, 아직이면 어제까지 */
+function streak(data, todayStr) {
+  return streakBefore(data, todayStr) + (dayGoalMet(data, todayStr) ? 1 : 0);
+}
+
+/**
+ * 주간 최소 목표 상태.
+ *  perDay = 남은 분 ÷ 오늘 포함 남은 날 수 (올림)
+ */
+function weekGoalStatus(data, todayStr) {
+  const goalMin = data.settings.weekMinGoalHours * 60;
+  const doneMin = weekMinutes(data.sessions, todayStr);
+  const leftMin = Math.max(0, goalMin - doneMin);
+  const daysLeft = dates.daysLeftInWeek(todayStr);
+  return {
+    doneMin: doneMin,
+    goalMin: goalMin,
+    doneH: Math.round((doneMin / 60) * 10) / 10,
+    goalH: data.settings.weekMinGoalHours,
+    leftMin: leftMin,
+    daysLeft: daysLeft,
+    perDay: leftMin > 0 ? Math.ceil(leftMin / daysLeft) : 0,
+    met: leftMin === 0,
+  };
+}
+
+/** 그날 과목·종류별 합계 [{ subjectId, kind, minutes }] (기록 순서) */
+function sessionSummary(sessions, dateStr) {
+  const out = [];
+  for (const s of sessions || []) {
+    if (s.date !== dateStr) continue;
+    let row = out.find((r) => r.subjectId === s.subjectId && r.kind === s.kind);
+    if (!row) out.push((row = { subjectId: s.subjectId, kind: s.kind, minutes: 0 }));
+    row.minutes += Number(s.minutes) || 0;
+  }
+  return out;
+}
+
+/** 이번 주(월~어제)에 세션이 있는 과목 id. "그날 고를 과목"의 후보 */
+function weekStudiedSubjects(data, dateStr) {
+  const from = dates.weekStart(dateStr);
+  const out = [];
+  for (const s of data.sessions || []) {
+    if (s.date >= from && s.date < dateStr && s.subjectId && out.indexOf(s.subjectId) < 0) out.push(s.subjectId);
+  }
+  // 과목 순서대로 정렬
+  const order = (data.subjects || []).map((x) => x.id);
+  return out.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+
+/** 그날 고르기 후보: 이번 주 공부한 과목, 하나도 없으면 전체 과목 */
+function freePickCandidates(data, dateStr) {
+  const c = weekStudiedSubjects(data, dateStr);
+  return c.length ? c : (data.subjects || []).map((x) => x.id);
+}
+
+/** 오늘 고른 과목 (ui.todayPick이 오늘 것일 때만) */
+function todayPicks(data, dateStr) {
+  const p = data.ui && data.ui.todayPick;
+  return p && p.date === dateStr && Array.isArray(p.subjects) ? p.subjects.slice() : [];
+}
+
+/** 오늘 공부할 과목 = 계획 과목 + 오늘 고른 과목 (중복 없이) */
+function focusSubjects(data, dateStr) {
+  const out = dayPlan(data, dateStr).subjects;
+  for (const id of todayPicks(data, dateStr)) if (out.indexOf(id) < 0) out.push(id);
+  return out;
+}
+
+function postponedOn(data, dateStr) {
+  return (data.postpones || []).find((p) => p.date === dateStr) || null;
+}
+
+function journalOn(data, dateStr) {
+  return (data.journals || []).find((j) => j.date === dateStr) || null;
+}
+
+/** 분 → "1시간 40분" / "40분" / "2시간" */
+function formatMinutes(min) {
+  min = Math.max(0, Math.round(min));
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (!h) return m + "분";
+  return m ? h + "시간 " + m + "분" : h + "시간";
+}
+
+module.exports = {
+  subjectShort,
+  dayPlan,
+  minutesOn,
+  weekMinutes,
+  studiedSubjects,
+  reviewTargets,
+  dayGoalMet,
+  streakBefore,
+  streak,
+  weekGoalStatus,
+  sessionSummary,
+  weekStudiedSubjects,
+  freePickCandidates,
+  todayPicks,
+  focusSubjects,
+  postponedOn,
+  journalOn,
+  formatMinutes,
+};
+
+};
+__defs["race"]=function(module,exports){
+// race.js — 합격 레이스 (순수 함수)
+// 트랙: 0시간 → 1차 체크포인트(target1) → 결승(target1 + target2)
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+
+function clamp01(x) {
+  return x < 0 ? 0 : x > 1 ? 1 : x;
+}
+
+function round1(x) {
+  return Math.round(x * 10) / 10;
+}
+
+/** 누적 공부+복습 시간(시간 단위) */
+function doneHours(sessions) {
+  let m = 0;
+  for (const s of sessions || []) m += Number(s.minutes) || 0;
+  return m / 60;
+}
+
+/** 계획 페이스(시간). 1차 시험일까지는 1차 목표를, 그 뒤로는 2차 목표를 향해 일정하게 */
+function planHours(settings, todayStr) {
+  const r = settings.race;
+  const t1 = r.target1Hours;
+  const t2 = r.target2Hours;
+  const frac = (from, to) => {
+    const total = dates.diffDays(from, to);
+    if (total <= 0) return 1;
+    return clamp01(dates.diffDays(from, todayStr) / total);
+  };
+  if (dates.dayNum(todayStr) <= dates.dayNum(settings.exam1Date)) {
+    return t1 * frac(r.startDate, settings.exam1Date);
+  }
+  return t1 + t2 * frac(settings.exam1Date, settings.exam2Date);
+}
+
+/**
+ * 화면·위젯용 레이스 상태.
+ *  meFrac/ghostFrac/cp1Frac — 트랙 위 위치 (0~1)
+ *  gap — 반올림한 시간 차이 (+ 앞섬, - 뒤처짐)
+ */
+function raceState(data, todayStr) {
+  const s = data.settings;
+  const t1 = s.race.target1Hours;
+  const total = t1 + s.race.target2Hours;
+  const done = doneHours(data.sessions);
+  const plan = planHours(s, todayStr);
+  const gap = Math.round(done - plan);
+  const ahead = gap >= 0;
+  return {
+    doneH: round1(done),
+    planH: round1(plan),
+    target1: t1,
+    total: total,
+    gap: gap,
+    ahead: ahead,
+    meFrac: total > 0 ? clamp01(done / total) : 0,
+    ghostFrac: total > 0 ? clamp01(plan / total) : 0,
+    cp1Frac: total > 0 ? clamp01(t1 / total) : 0,
+    pct1: t1 > 0 ? Math.round(clamp01(done / t1) * 100) : 0,
+    text: gap === 0 ? "계획대로 가는 중" : ahead ? "계획보다 " + gap + "시간 앞서는 중" : "계획보다 " + -gap + "시간 뒤처짐",
+    short: gap === 0 ? "계획대로" : ahead ? "+" + gap + "시간" : -gap + "시간 뒤처짐",
+    color: ahead ? "#A6E35A" : "#FF9F43",
+  };
+}
+
+module.exports = { doneHours, planHours, raceState };
+
+};
+__defs["settings"]=function(module,exports){
+// settings.js — 설정 화면에서 온 값 검증 (순수 함수)
+// 잘못된 값은 버리고 이전 값을 유지한다.
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+
+const GOAL_LIMITS = {
+  dayMinGoal: { min: 5, max: 600 },
+  reviewMinGoal: { min: 5, max: 600 },
+  weekMinGoalHours: { min: 1, max: 100 },
+  target1Hours: { min: 10, max: 5000 },
+  target2Hours: { min: 10, max: 5000 },
+};
+
+function num(v, lim, fallback) {
+  const n = Math.round(Number(v));
+  if (!isFinite(n)) return fallback;
+  return Math.min(lim.max, Math.max(lim.min, n));
+}
+
+function cleanTexts(list, fallback) {
+  if (!Array.isArray(list)) return fallback;
+  return list
+    .filter((t) => typeof t === "string")
+    .map((t) => t.trim().slice(0, 200))
+    .filter(Boolean);
+}
+
+/** prev(현재 저장된 설정)에 input(화면에서 온 설정)을 검증해서 덮어쓴 새 객체 */
+function sanitizeSettings(input, prev) {
+  const out = JSON.parse(JSON.stringify(prev));
+  const i = input || {};
+
+  if (dates.isValidDateStr(i.exam1Date)) out.exam1Date = i.exam1Date;
+  if (dates.isValidDateStr(i.exam2Date)) out.exam2Date = i.exam2Date;
+  if (dates.dayNum(out.exam2Date) <= dates.dayNum(out.exam1Date)) {
+    // 2차는 1차보다 뒤여야 한다 — 깨지면 이전 값으로
+    out.exam1Date = prev.exam1Date;
+    out.exam2Date = prev.exam2Date;
+  }
+
+  if (Array.isArray(i.studyDays) && i.studyDays.length === 7) out.studyDays = i.studyDays.map(Boolean);
+
+  for (const k of ["dayMinGoal", "reviewMinGoal", "weekMinGoalHours"]) {
+    if (k in i) out[k] = num(i[k], GOAL_LIMITS[k], out[k]);
+  }
+  if (i.race) {
+    for (const k of ["target1Hours", "target2Hours"]) {
+      if (k in i.race) out.race[k] = num(i.race[k], GOAL_LIMITS[k], out.race[k]);
+    }
+    if (dates.isValidDateStr(i.race.startDate)) out.race.startDate = i.race.startDate;
+  }
+
+  if (i.alarms) {
+    for (const k of ["checkin", "reminder", "deadline", "weekly"]) {
+      const a = i.alarms[k];
+      if (!a) continue;
+      if (typeof a.on === "boolean") out.alarms[k].on = a.on;
+      if (dates.parseTime(a.time)) {
+        const t = dates.parseTime(a.time);
+        out.alarms[k].time = (t.h < 10 ? "0" : "") + t.h + ":" + (t.m < 10 ? "0" : "") + t.m;
+      }
+      if (k === "weekly" && a.weekday >= 1 && a.weekday <= 7) out.alarms.weekly.weekday = Math.round(a.weekday);
+    }
+  }
+
+  if ("postponePhrases" in i) out.postponePhrases = cleanTexts(i.postponePhrases, out.postponePhrases);
+  if (typeof i.requireReasonToPostpone === "boolean") out.requireReasonToPostpone = i.requireReasonToPostpone;
+  if (typeof i.whyIPass === "string") out.whyIPass = i.whyIPass.slice(0, 1000);
+  if (i.quotes) {
+    if (typeof i.quotes.useDefault === "boolean") out.quotes.useDefault = i.quotes.useDefault;
+    if ("mine" in i.quotes) out.quotes.mine = cleanTexts(i.quotes.mine, out.quotes.mine);
+  }
+  return out;
+}
+
+/** 요일별 계획 검증. subjectIds = 있는 과목 id 목록. 잘못된 요일은 이전 값 */
+function sanitizeWeekPlan(input, prev, subjectIds) {
+  if (!Array.isArray(input) || input.length !== 7) return prev;
+  return input.map((p, i) => {
+    if (!p || typeof p !== "object") return prev[i];
+    const subs = Array.isArray(p.subjects) ? p.subjects.filter((id, k, arr) => subjectIds.indexOf(id) >= 0 && arr.indexOf(id) === k) : [];
+    const fp = Math.round(Number(p.freePick));
+    return { subjects: subs, weeklyReview: !!p.weeklyReview, freePick: isFinite(fp) ? Math.min(5, Math.max(0, fp)) : 0 };
+  });
+}
+
+/**
+ * 과목 목록 검증. input: [{ id?, short, round }]  (id 없으면 새 과목)
+ * 반환: { subjects, removed: [지워진 id] }. 이름 빈 칸·중복 이름은 오류.
+ */
+function sanitizeSubjects(input, prev, newId) {
+  if (!Array.isArray(input)) throw new Error("과목 목록이 잘못됐어요");
+  const prevIds = prev.map((s) => s.id);
+  const out = [];
+  const names = {};
+  input.slice(0, 15).forEach((s, i) => {
+    const short = String((s && s.short) || "").replace(/\s+/g, " ").trim().slice(0, 20);
+    if (!short) throw new Error(i + 1 + "번째 과목 이름을 적어 주세요");
+    if (names[short]) throw new Error("‘" + short + "’ 과목이 두 번 있어요");
+    names[short] = true;
+    const id = s.id && prevIds.indexOf(s.id) >= 0 && !out.some((x) => x.id === s.id) ? s.id : newId(i);
+    out.push({ id: id, name: short, short: short, round: Number(s.round) === 2 ? 2 : 1 });
+  });
+  if (!out.length) throw new Error("과목이 하나는 있어야 해요");
+  const keep = out.map((s) => s.id);
+  return { subjects: out, removed: prevIds.filter((id) => keep.indexOf(id) < 0) };
+}
+
+module.exports = { GOAL_LIMITS, sanitizeSettings, sanitizeWeekPlan, sanitizeSubjects };
+
+};
+__defs["timer"]=function(module,exports){
+// timer.js — 타이머 계산 (순수 함수)
+//
+// ui.activeTimer = {
+//   subjectId, kind: "study"|"review",
+//   startedAt: ms, durationMin: 25 (0이면 스톱워치),
+//   pausedAt: ms|null, pausedTotalMs: 0
+// }
+// 시각 기준으로 계산하므로 앱을 닫았다 열어도 계속 간다.
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+
+const MIN = 60000;
+
+function clampInt(v, lo, hi, dflt) {
+  if (v === "" || v == null) return dflt;
+  const n = Math.round(Number(v));
+  if (!isFinite(n)) return dflt;
+  return Math.max(lo, Math.min(hi, n));
+}
+
+/**
+ * opts: { subjectId, kind, durationMin(0=스톱워치), nextName?, breakMin?, blockMin? }
+ *  nextName — 이어서 할 과목 이름 (끝나면 "N분 휴식 후 ○○(으)로" 안내)
+ *  blockMin — 스톱워치에서 N분마다 휴식 안내
+ */
+function create(opts, nowMs) {
+  const dur = clampInt(opts.durationMin, 0, 600, 0);
+  return {
+    subjectId: String(opts.subjectId || ""),
+    kind: opts.kind === "review" ? "review" : "study",
+    startedAt: nowMs,
+    durationMin: dur,
+    pausedAt: null,
+    pausedTotalMs: 0,
+    nextName: opts.nextName ? String(opts.nextName) : null,
+    breakMin: clampInt(opts.breakMin, 0, 60, 0),
+    blockMin: dur ? 0 : clampInt(opts.blockMin, 0, 600, 0),
+    blocksDone: 0,
+  };
+}
+
+/** 스톱워치: 공부 블록(N분)을 채워서 쉬라고 안내할 때인지 */
+function blockDue(t, nowMs) {
+  if (t.durationMin || !t.blockMin) return false;
+  return Math.floor(elapsedMs(t, nowMs) / (t.blockMin * MIN)) > (t.blocksDone || 0);
+}
+
+/** 스톱워치: 다음 블록이 끝나는 시각(ms). 해당 없거나 일시정지면 null */
+function nextBlockAt(t) {
+  if (t.durationMin || !t.blockMin || t.pausedAt != null) return null;
+  return t.startedAt + (t.pausedTotalMs || 0) + ((t.blocksDone || 0) + 1) * t.blockMin * MIN;
+}
+
+/** 휴식 { startedAt, until, reason: "next"|"block", nextName } */
+function createRest(minutes, nowMs, reason, nextName) {
+  const m = clampInt(minutes, 1, 60, 10);
+  return { startedAt: nowMs, until: nowMs + m * MIN, minutes: m, reason: reason === "block" ? "block" : "next", nextName: nextName || null };
+}
+
+function restRemainingMs(r, nowMs) {
+  return Math.max(0, r.until - nowMs);
+}
+
+/** 받침에 맞는 조사: "민법으로", "시설개론으로", "회계원리로" */
+function withRo(name) {
+  const s = String(name || "");
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) {
+    const jong = (c - 0xac00) % 28;
+    return s + (jong === 0 || jong === 8 ? "로" : "으로");
+  }
+  return s + "(으)로";
+}
+
+/**
+ * 여러 과목 이어서 공부하기 (ui.queue)
+ * p: { mode: "timer"|"stopwatch", kind, items: [{ subjectId, minutes }], breakMin, blockMin }
+ */
+function sanitizeQueue(p, subjectIds, dayMinGoal, todayStr) {
+  const mode = p && p.mode === "stopwatch" ? "stopwatch" : "timer";
+  const seen = {};
+  const items = ((p && p.items) || [])
+    .filter((it) => it && subjectIds.indexOf(it.subjectId) >= 0 && !seen[it.subjectId] && (seen[it.subjectId] = true))
+    .slice(0, 10)
+    .map((it) => ({ subjectId: it.subjectId, minutes: mode === "timer" ? clampInt(it.minutes, 1, 600, dayMinGoal || 25) : 0 }));
+  if (!items.length) throw new Error("과목을 골라 주세요");
+  return {
+    date: todayStr,
+    mode: mode,
+    kind: p.kind === "review" ? "review" : "study",
+    items: items,
+    index: 0,
+    breakMin: clampInt(p.breakMin, 0, 60, 10),
+    blockMin: mode === "stopwatch" ? clampInt(p.blockMin, 0, 600, 50) : 0,
+  };
+}
+
+/** 실제로 흐른 시간(ms) — 일시정지한 시간은 빼고 */
+function elapsedMs(t, nowMs) {
+  const until = t.pausedAt != null ? t.pausedAt : nowMs;
+  return Math.max(0, until - t.startedAt - (t.pausedTotalMs || 0));
+}
+
+/** 남은 시간(ms). 스톱워치면 null */
+function remainingMs(t, nowMs) {
+  if (!t.durationMin) return null;
+  return Math.max(0, t.durationMin * MIN - elapsedMs(t, nowMs));
+}
+
+/** 끝나는 시각(ms). 스톱워치이거나 일시정지 중이면 null */
+function endAt(t) {
+  if (!t.durationMin || t.pausedAt != null) return null;
+  return t.startedAt + (t.pausedTotalMs || 0) + t.durationMin * MIN;
+}
+
+function isDone(t, nowMs) {
+  return !!t.durationMin && remainingMs(t, nowMs) === 0;
+}
+
+function pause(t, nowMs) {
+  if (t.pausedAt != null) return t;
+  return Object.assign({}, t, { pausedAt: nowMs });
+}
+
+function resume(t, nowMs) {
+  if (t.pausedAt == null) return t;
+  return Object.assign({}, t, {
+    pausedTotalMs: (t.pausedTotalMs || 0) + Math.max(0, nowMs - t.pausedAt),
+    pausedAt: null,
+  });
+}
+
+/** 기록할 분. 타이머는 설정 시간을 넘지 않게 (끝난 뒤 앱을 늦게 열어도 그대로) */
+function minutesToRecord(t, nowMs) {
+  let m = Math.round(elapsedMs(t, nowMs) / MIN);
+  if (t.durationMin) m = Math.min(m, t.durationMin);
+  return m;
+}
+
+/** 끝내기 → 저장할 세션 (1분 미만이면 null). 날짜는 시작한 날 */
+function toSession(t, nowMs, id) {
+  const minutes = minutesToRecord(t, nowMs);
+  if (minutes < 1) return null;
+  return {
+    id: id || "s" + nowMs.toString(36),
+    date: dates.toDateStr(new Date(t.startedAt)),
+    subjectId: t.subjectId,
+    kind: t.kind,
+    startedAt: t.startedAt,
+    endedAt: nowMs,
+    minutes: minutes,
+  };
+}
+
+module.exports = {
+  create, elapsedMs, remainingMs, endAt, isDone, pause, resume, minutesToRecord, toSession,
+  blockDue, nextBlockAt, createRest, restRemainingMs, withRo, sanitizeQueue,
+};
+
+};
+__defs["postpone"]=function(module,exports){
+// postpone.js — 오늘을 미루면 바뀌는 것 4가지 (순수 함수)
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+const plan = _imp("plan");
+const race = _imp("race");
+
+const REASONS = ["야근·회식", "몸이 안 좋음", "약속", "그냥 쉬고 싶음"];
+const JUST_REST = "그냥 쉬고 싶음";
+
+function fmtGap(h) {
+  const r = Math.round(h * 10) / 10;
+  return (r >= 0 ? "+" : "") + r + "시간";
+}
+
+/**
+ * 반환: [{ label, before, after }]  — 화면에 "before → after"로 보여준다
+ */
+function impact(data, todayStr) {
+  const out = [];
+  const tomorrow = dates.addDays(todayStr, 1);
+
+  // 1) 주간 최소 목표
+  const w = plan.weekGoalStatus(data, todayStr);
+  if (w.met) {
+    out.push({ label: "주간 최소 목표", before: "이미 달성", after: "영향 없음", bad: false });
+  } else if (w.daysLeft <= 1) {
+    out.push({ label: "주간 최소 목표", before: plan.formatMinutes(w.leftMin) + " 남음", after: "이번 주 목표 실패", bad: true });
+  } else {
+    const after = Math.ceil(w.leftMin / (w.daysLeft - 1));
+    out.push({
+      label: "주간 최소 목표",
+      before: "남은 " + w.daysLeft + "일 하루 " + w.perDay + "분",
+      after: w.daysLeft - 1 + "일에 몰아서 하루 " + after + "분",
+      bad: true,
+    });
+  }
+
+  // 2) 합격 레이스: 오늘 안 하면 내일 계획 페이스와의 차이
+  const done = race.doneHours(data.sessions);
+  const gapNow = done - race.planHours(data.settings, todayStr);
+  const gapTomorrow = done - race.planHours(data.settings, tomorrow);
+  out.push({ label: "합격 레이스", before: "계획 대비 " + fmtGap(gapNow), after: fmtGap(gapTomorrow), bad: true });
+
+  // 3) 오늘 계획 → 내일과 겹침
+  const todayLbl = plan.dayPlan(data, todayStr);
+  const tomorrowLbl = plan.dayPlan(data, tomorrow);
+  out.push({
+    label: "오늘 계획" + (todayLbl.empty ? "" : " (" + todayLbl.label + ")"),
+    before: "내일로 밀림",
+    after: tomorrowLbl.empty ? "내일 할 일에 추가" : "내일 " + tomorrowLbl.label + "와 겹침",
+    bad: true,
+  });
+
+  // 4) 연속 기록
+  const n = plan.streak(data, todayStr);
+  const studyDay = !!data.settings.studyDays[dates.weekdayIndex(todayStr)];
+  const metToday = plan.dayGoalMet(data, todayStr);
+  out.push({
+    label: "연속 기록",
+    before: n + "일",
+    after: metToday || !studyDay ? n + "일 (그대로)" : "0일",
+    bad: !metToday && studyDay && n > 0,
+  });
+  return out;
+}
+
+module.exports = { REASONS, JUST_REST, impact };
+
+};
+__defs["srs"]=function(module,exports){
+// srs.js — 암기 카드 복습 간격·목록·붙여넣기 파싱 (순수 함수)
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+
+const INTERVALS = [1, 3, 7, 14, 30]; // 30일 이후는 30일씩
+const MASTERED_STAGE = 3; // 7일 간격까지 넘기면 "외움"으로 친다
+
+function gapDays(stage) {
+  return INTERVALS[Math.min(Math.max(0, stage || 0), INTERVALS.length - 1)];
+}
+
+/** [알았어요] → stage + 1, dueDate = 오늘 + 간격[stage] */
+function know(card, todayStr) {
+  return Object.assign({}, card, {
+    stage: (card.stage || 0) + 1,
+    dueDate: dates.addDays(todayStr, gapDays(card.stage)),
+    lastReviewed: todayStr,
+    reps: (card.reps || 0) + 1,
+  });
+}
+
+/** [몰랐어요] → stage = 0, dueDate = 내일 */
+function forgot(card, todayStr) {
+  return Object.assign({}, card, {
+    stage: 0,
+    dueDate: dates.addDays(todayStr, 1),
+    lastReviewed: todayStr,
+    reps: (card.reps || 0) + 1,
+  });
+}
+
+function createdDate(card) {
+  return String(card.createdAt || "").slice(0, 10);
+}
+
+function isDue(card, todayStr) {
+  return card.dueDate <= todayStr || (createdDate(card) === todayStr && !card.lastReviewed);
+}
+
+/** 오늘 볼 카드: dueDate <= 오늘 + 오늘 새로 만든 카드. ★ 먼저 → 오래 밀린 순 → 만든 순 */
+function dueCards(cards, todayStr) {
+  return (cards || [])
+    .filter((c) => isDue(c, todayStr))
+    .sort((a, b) => {
+      if (!!b.star !== !!a.star) return b.star ? 1 : -1;
+      if (a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
+      return String(a.createdAt) < String(b.createdAt) ? -1 : 1;
+    });
+}
+
+/** 홈·암기 화면용 숫자 */
+function dueSummary(cards, todayStr) {
+  const due = dueCards(cards, todayStr);
+  const fresh = due.filter((c) => !c.lastReviewed).length;
+  const doneToday = (cards || []).filter((c) => c.lastReviewed === todayStr && !isDue(c, todayStr)).length;
+  return {
+    ids: due.map((c) => c.id),
+    count: due.length,
+    fresh: fresh,
+    review: due.length - fresh,
+    doneToday: doneToday,
+    total: (cards || []).length,
+  };
+}
+
+/**
+ * 위젯 카드 고르기: 오늘 볼 카드(★ 먼저) 중 위젯에 덜 나온 카드.
+ * 반환 { card, pos(1부터), count } 또는 null. 고른 카드의 seenInWidget++는 호출한 쪽에서 저장.
+ */
+function widgetPick(cards, todayStr) {
+  const due = dueCards(cards, todayStr);
+  if (!due.length) return null;
+  let best = 0;
+  for (let i = 1; i < due.length; i++) {
+    if ((due[i].seenInWidget || 0) < (due[best].seenInWidget || 0)) best = i;
+  }
+  return { card: due[best], pos: best + 1, count: due.length };
+}
+
+/** 과목 › 단원 폴더 [{ subjectId, total, mastered, pct, due, units: [{ name, total, due }] }] */
+function folders(subjects, cards, todayStr) {
+  return (subjects || []).map((s) => {
+    const mine = (cards || []).filter((c) => c.subjectId === s.id);
+    const unitNames = [];
+    for (const c of mine) if (unitNames.indexOf(c.unit || "") < 0) unitNames.push(c.unit || "");
+    const mastered = mine.filter((c) => (c.stage || 0) >= MASTERED_STAGE).length;
+    return {
+      subjectId: s.id,
+      name: s.name,
+      total: mine.length,
+      mastered: mastered,
+      pct: mine.length ? Math.round((mastered / mine.length) * 100) : 0,
+      due: mine.filter((c) => isDue(c, todayStr)).length,
+      units: unitNames.map((u) => {
+        const inU = mine.filter((c) => (c.unit || "") === u);
+        return { name: u, total: inU.length, due: inU.filter((c) => isDue(c, todayStr)).length };
+      }),
+    };
+  });
+}
+
+/** 검색: 질문·정답·단원에 키워드 (공백으로 나눈 단어 모두 포함) */
+function search(cards, query) {
+  const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return (cards || []).filter((c) => {
+    const hay = (c.q + "\n" + c.a + "\n" + (c.unit || "")).toLowerCase();
+    return words.every((w) => hay.indexOf(w) >= 0);
+  });
+}
+
+/**
+ * 한꺼번에 붙여넣기: 한 줄 = 한 장, "질문 | 정답".
+ * |가 없는 줄은 건너뛰고 수를 센다 (빈 줄은 세지 않음). 정답의 "\n" 표기는 줄바꿈으로.
+ */
+function parseBulk(text) {
+  const cards = [];
+  let skipped = 0;
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const i = line.indexOf("|");
+    if (i < 0) {
+      skipped++;
+      continue;
+    }
+    const q = line.slice(0, i).trim();
+    const a = line.slice(i + 1).trim().replace(/\\n/g, "\n");
+    if (!q || !a) {
+      skipped++;
+      continue;
+    }
+    cards.push({ q: q, a: a });
+  }
+  return { cards: cards, skipped: skipped };
+}
+
+function stageLabel(card) {
+  return card.reps ? card.reps + 1 + "번째 복습" : "처음 보는 카드";
+}
+
+module.exports = {
+  INTERVALS,
+  MASTERED_STAGE,
+  gapDays,
+  know,
+  forgot,
+  isDue,
+  dueCards,
+  dueSummary,
+  widgetPick,
+  folders,
+  search,
+  parseBulk,
+  stageLabel,
+};
+
+};
+__defs["exam"]=function(module,exports){
+// exam.js — 모의고사·기출 점수 판정 (순수 함수)
+// 과목별 40점 미만 = 과락 → 평균과 상관없이 불합격. 과락 없고 평균 60 이상 → 합격선 통과.
+
+const FAIL_LINE = 40;
+const PASS_AVG = 60;
+const ROUND2_NOTE = "2차는 선발예정인원 안에 들어야 해서 실제 합격선은 해마다 달라질 수 있음";
+
+function round1(x) {
+  return Math.round(x * 10) / 10;
+}
+
+/**
+ * subjects: 그 차수 과목 [{ id, short }]
+ * items: [{ subjectId, score }]
+ * 반환: { complete, avg, failed: [{ subjectId, name, score, need }], pass, title, detail, note }
+ */
+function judge(round, subjects, items) {
+  const byId = {};
+  for (const it of items || []) {
+    const n = Number(it.score);
+    if (it.score !== "" && it.score != null && isFinite(n)) byId[it.subjectId] = Math.max(0, Math.min(100, n));
+  }
+  const rows = subjects.map((s) => ({ subjectId: s.id, name: s.short, score: byId[s.id] }));
+  const missing = rows.filter((r) => r.score == null);
+  const note = round === 2 ? ROUND2_NOTE : "";
+  if (missing.length) {
+    return {
+      complete: false,
+      avg: null,
+      failed: [],
+      pass: false,
+      title: "점수를 다 입력해 주세요",
+      detail: missing.map((r) => r.name).join(", ") + " 점수가 비어 있어요",
+      note: note,
+    };
+  }
+  const sum = rows.reduce((a, r) => a + r.score, 0);
+  const avg = sum / rows.length;
+  const failed = rows
+    .filter((r) => r.score < FAIL_LINE)
+    .map((r) => ({ subjectId: r.subjectId, name: r.name, score: r.score, need: Math.ceil(round1(FAIL_LINE - r.score)) }));
+
+  let title, detail;
+  if (failed.length) {
+    title = "불합격 · " + failed.map((f) => f.name).join("·") + " 과락";
+    detail = failed.map((f) => f.name + " +" + f.need + "점").join(", ") + "이면 과락 탈출";
+  } else if (avg >= PASS_AVG) {
+    title = "합격선 통과";
+    detail = "평균 " + round1(avg) + "점 · 과락 없음";
+  } else {
+    const total = Math.ceil(round1(PASS_AVG * rows.length - sum));
+    title = "평균 " + round1(avg) + "점 · 아직 합격선 아래";
+    detail = "평균 60점까지 " + total + "점 (과목당 약 " + Math.ceil(total / rows.length) + "점)";
+  }
+  return { complete: true, avg: round1(avg), failed: failed, pass: !failed.length && avg >= PASS_AVG, title: title, detail: detail, note: note };
+}
+
+module.exports = { FAIL_LINE, PASS_AVG, ROUND2_NOTE, judge };
+
+};
+__defs["stats"]=function(module,exports){
+// stats.js — 기록 화면·week 위젯용 집계 (순수 함수)
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+const plan = _imp("plan");
+const exam = _imp("exam");
+
+/**
+ * 이번 주 계획 달성표 (월~일)
+ * status: "done"(최소 목표 달성) | "short"(지난날 미달) | "rest"(쉬는 날) | "postponed" | "today" | "future"
+ */
+function weekTable(data, todayStr) {
+  const s = data.settings;
+  return dates.weekDates(todayStr).map((d, i) => {
+    const study = plan.minutesOn(data.sessions, d, "study");
+    const review = plan.minutesOn(data.sessions, d, "review");
+    const total = study + review;
+    const studyDay = !!s.studyDays[i];
+    const met = study >= s.dayMinGoal;
+    const p = plan.dayPlan(data, d);
+    let status, text;
+    if (d > todayStr) {
+      status = "future";
+      text = studyDay ? "예정" : "쉬는 날";
+    } else if (d === todayStr) {
+      status = met ? "done" : "today";
+      text = met ? "완료 " + plan.formatMinutes(total) : study + "/" + s.dayMinGoal + "분";
+    } else if (met) {
+      status = "done";
+      text = "완료 " + plan.formatMinutes(total);
+    } else if (plan.postponedOn(data, d)) {
+      status = "postponed";
+      text = "미룸" + (total ? " · " + total + "분" : "");
+    } else if (!studyDay) {
+      status = "rest";
+      text = total ? total + "분" : "쉬는 날";
+    } else {
+      status = "short";
+      text = total ? "미달 " + total + "분" : "0분";
+    }
+    return {
+      date: d,
+      day: dates.WEEKDAY_NAMES[i],
+      isToday: d === todayStr,
+      plan: p.empty ? "자유" : p.label,
+      study: study,
+      review: review,
+      status: status,
+      text: text,
+    };
+  });
+}
+
+/** 이번 주 합계와 복습 비율 */
+function weekTotals(data, todayStr) {
+  const from = dates.weekStart(todayStr);
+  const to = dates.addDays(from, 6);
+  let study = 0, review = 0;
+  for (const x of data.sessions || []) {
+    if (x.date < from || x.date > to) continue;
+    if (x.kind === "review") review += x.minutes;
+    else study += x.minutes;
+  }
+  const total = study + review;
+  return { study: study, review: review, total: total, reviewPct: total ? Math.round((review / total) * 100) : 0 };
+}
+
+/** 과목별 시간 (공부·복습). monthPrefix("2026-12")를 주면 그 달만 */
+function subjectTotals(data, monthPrefix) {
+  return (data.subjects || []).map((s) => {
+    let study = 0, review = 0;
+    for (const x of data.sessions || []) {
+      if (x.subjectId !== s.id) continue;
+      if (monthPrefix && x.date.slice(0, 7) !== monthPrefix) continue;
+      if (x.kind === "review") review += x.minutes;
+      else study += x.minutes;
+    }
+    return { subjectId: s.id, name: s.short, round: s.round, study: study, review: review, total: study + review };
+  });
+}
+
+/** 점수 기록 + 판정 (최근 것 먼저) */
+function scoreList(data, round) {
+  const subs = (data.subjects || []).filter((s) => s.round === round);
+  return (data.scores || [])
+    .filter((x) => x.round === round)
+    .slice()
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .map((x) => Object.assign({}, x, { result: exam.judge(round, subs, x.items) }));
+}
+
+/** 최근 일지 + 그날 과목별 시간 요약 ("민법 37분 · 시설개론 복습 15분") */
+function recentJournals(data, n) {
+  return (data.journals || [])
+    .slice()
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, n || 7)
+    .map((j) =>
+      Object.assign({}, j, {
+        day: dates.weekdayName(j.date),
+        summary: plan
+          .sessionSummary(data.sessions, j.date)
+          .map((r) => plan.subjectShort(data, r.subjectId) + (r.kind === "review" ? " 복습 " : " ") + r.minutes + "분")
+          .join(" · "),
+      })
+    );
+}
+
+function postponesInMonth(data, monthPrefix) {
+  return (data.postpones || []).filter((p) => p.date.slice(0, 7) === monthPrefix).length;
+}
+
+module.exports = { weekTable, weekTotals, subjectTotals, scoreList, recentJournals, postponesInMonth };
+
+};
+__defs["notify"]=function(module,exports){
+// notify.js — 로컬 알림 예약/취소
+//
+// buildSchedule(data, now) 은 순수 함수 (node 테스트 가능).
+// reschedule / summary / sendTest 는 Scriptable의 Notification API를 쓴다 (함수 안에서만).
+//
+// 방식: 앞으로 7일 치 알림을 날짜별 identifier("hg-<종류>-<날짜>")로 예약한다.
+//   앱을 열 때 · 세션을 저장할 때 · 위젯이 새로고침될 때마다 reschedule()을 불러
+//   조건(최소 목표 달성 등)을 다시 계산하고 전부 새로 예약한다.
+//   → 목표를 채우면 그날 알림은 빠지고, 앱을 며칠 안 열어도 알림은 계속 온다.
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+const plan = _imp("plan");
+
+const PREFIX = "hg-";
+const HORIZON_DAYS = 7;
+const APP_SCRIPT = "합격앱";
+
+const TITLES = {
+  checkin: "퇴근 체크인",
+  reminder: "저녁 리마인드",
+  deadline: "마감 알림",
+  weekly: "주간 점검",
+};
+
+function appUrl(screen) {
+  return "scriptable:///run/" + encodeURIComponent(APP_SCRIPT) + "?screen=" + screen;
+}
+
+/** "YYYY-MM-DD" + "18:30" → 기기 현지 시각 Date */
+function atTime(dateStr, hhmm) {
+  const t = dates.parseTime(hhmm);
+  if (!t) return null;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d, t.h, t.m, 0, 0);
+}
+
+function checkinBody(data, dateStr) {
+  const s = data.settings;
+  const p = plan.dayPlan(data, dateStr);
+  const review = plan.reviewTargets(data, dateStr, true).map((id) => plan.subjectShort(data, id));
+  const picks = plan.todayPicks(data, dateStr).map((id) => plan.subjectShort(data, id));
+  const label = picks.length ? plan.dayPlan(data, dateStr).subjects.map((id) => plan.subjectShort(data, id)).concat(picks).join(" + ") : p.label;
+  const study = p.empty && !picks.length ? "공부 " + s.dayMinGoal + "분" : label + " " + s.dayMinGoal + "분";
+  const rev = (review.length ? review.join("·") + " 복습 " : "복습 ") + s.reviewMinGoal + "분";
+  return "오늘은 " + study + " + " + rev + "이에요.";
+}
+
+/**
+ * 앞으로 HORIZON_DAYS일 동안 예약할 알림 목록.
+ * 반환: [{ id, kind, title, body, date(Date), url }]  (시각 순)
+ */
+function buildSchedule(data, now) {
+  const s = data.settings;
+  const a = s.alarms || {};
+  const today = dates.toDateStr(now);
+  const out = [];
+  const push = (kind, dateStr, time, body, screen) => {
+    const when = atTime(dateStr, time);
+    if (!when || when <= now) return;
+    out.push({ id: PREFIX + kind + "-" + dateStr, kind: kind, title: TITLES[kind], body: body, date: when, url: appUrl(screen) });
+  };
+
+  for (let i = 0; i < HORIZON_DAYS; i++) {
+    const d = dates.addDays(today, i);
+    const wd = dates.weekdayIndex(d);
+    const isToday = i === 0;
+    const studyDay = !!s.studyDays[wd];
+    // 오늘 미루기를 눌렀으면 오늘 남은 재촉 알림(리마인드·마감)은 보내지 않는다
+    const skipNag = isToday && !!plan.postponedOn(data, today);
+
+    if (studyDay && a.checkin && a.checkin.on) {
+      push("checkin", d, a.checkin.time, checkinBody(data, d), "timer");
+    }
+
+    if (studyDay && !skipNag && a.reminder && a.reminder.on) {
+      const studied = isToday ? plan.minutesOn(data.sessions, today, "study") : 0;
+      const left = s.dayMinGoal - studied;
+      if (left > 0) {
+        const exam = dates.currentExam(s, d);
+        push("reminder", d, a.reminder.time, "최소 목표까지 " + left + "분. 남은 저녁 " + exam.evenings + "번 중 하나예요.", "timer");
+      }
+    }
+
+    if (studyDay && !skipNag && a.deadline && a.deadline.on) {
+      const total = isToday ? plan.minutesOn(data.sessions, today) : 0;
+      if (total === 0) {
+        const n = plan.streakBefore(data, d);
+        const body = n > 0 ? "지금 안 하면 " + n + "일 연속 기록이 끊겨요." : "오늘 아직 0분이에요. 딱 10분만 해볼까요?";
+        push("deadline", d, a.deadline.time, body, "timer");
+      }
+    }
+
+    if (a.weekly && a.weekly.on && wd === (a.weekly.weekday || 7) - 1) {
+      const sameWeek = dates.weekStart(d) === dates.weekStart(today);
+      const doneMin = sameWeek ? plan.weekMinutes(data.sessions, today) : 0;
+      const left = s.weekMinGoalHours * 60 - doneMin;
+      if (left > 0) {
+        push("weekly", d, a.weekly.time, "주간 최소 목표까지 " + plan.formatMinutes(left) + " 남았어요.", "stats");
+      }
+    }
+  }
+  out.sort((x, y) => x.date - y.date);
+  return out;
+}
+
+const TIMER_ID = PREFIX + "timer-end";
+const REST_ID = PREFIX + "timer-rest"; // "hg-timer"로 시작해야 reschedule()이 안 지운다
+
+/** 타이머 종료(또는 스톱워치 블록 끝) 알림 내용. 해당 없거나 일시정지면 null */
+function timerEndItem(t) {
+  if (!t || t.pausedAt != null) return null;
+  const tm = _imp("timer");
+  if (!t.durationMin) {
+    const at = tm.nextBlockAt(t);
+    if (!at) return null;
+    return {
+      id: TIMER_ID,
+      kind: "block-end",
+      title: t.blockMin + "분 공부했어요!",
+      body: "고생했어요! " + (t.breakMin || 10) + "분 쉬었다 가요.",
+      date: new Date(at),
+      url: appUrl("timer"),
+    };
+  }
+  const at = t.startedAt + (t.pausedTotalMs || 0) + t.durationMin * 60000;
+  if (t.nextName) {
+    return {
+      id: TIMER_ID,
+      kind: "timer-end",
+      title: t.durationMin + "분 끝! 고생했어요",
+      body: (t.breakMin ? t.breakMin + "분 휴식 후 " : "바로 ") + tm.withRo(t.nextName) + " 넘어갈게요.",
+      date: new Date(at),
+      url: appUrl("timer"),
+    };
+  }
+  return {
+    id: TIMER_ID,
+    kind: "timer-end",
+    title: t.durationMin + "분 끝!",
+    body: t.kind === "review" ? "복습 끝! 일지 쓰러 가기" : "일지 쓰러 가기",
+    date: new Date(at),
+    url: appUrl("timer"),
+  };
+}
+
+/** 휴식 끝 알림 내용 */
+function restEndItem(r) {
+  if (!r) return null;
+  return {
+    id: REST_ID,
+    kind: "rest-end",
+    title: "휴식 끝!",
+    body: r.nextName ? "이제 " + r.nextName + " 시작해요." : "다시 공부하러 가요.",
+    date: new Date(r.until),
+    url: appUrl("timer"),
+  };
+}
+
+/** ui 상태에서 예약할 타이머 알림 목록 */
+function timerItems(ui) {
+  return [ui && ui.activeTimer ? timerEndItem(ui.activeTimer) : null, ui && ui.rest ? restEndItem(ui.rest) : null].filter(Boolean);
+}
+
+// ───────── Scriptable 전용 ─────────
+
+async function scheduleItem(it, now) {
+  if (!it || it.date <= (now || new Date())) return null;
+  const n = new Notification();
+  n.identifier = it.id;
+  n.threadIdentifier = "hapgyeok";
+  n.title = it.title;
+  n.body = it.body;
+  n.openURL = it.url;
+  n.sound = "default";
+  n.setTriggerDate(it.date);
+  await n.schedule();
+  return it;
+}
+
+/** 타이머·휴식 알림을 지금 상태에 맞게 다시 예약 */
+async function syncTimer(ui, now) {
+  await Notification.removePending([TIMER_ID, REST_ID]);
+  for (const it of timerItems(ui)) await scheduleItem(it, now);
+}
+
+/** (예전 방식) 타이머 종료 알림만 다시 예약 */
+async function scheduleTimerEnd(t, now) {
+  await Notification.removePending([TIMER_ID]);
+  return scheduleItem(timerEndItem(t), now);
+}
+
+async function cancelTimerEnd() {
+  await Notification.removePending([TIMER_ID, REST_ID]);
+}
+
+function isOurs(n) {
+  const id = n.identifier || "";
+  return id.indexOf(PREFIX) === 0 && id.indexOf(PREFIX + "timer") !== 0 && id !== PREFIX + "test";
+}
+
+/** 우리 알림(타이머 제외)을 지우고 buildSchedule 결과로 다시 예약 */
+async function reschedule(data, now) {
+  const items = buildSchedule(data, now || new Date());
+  /* global Notification */
+  const pending = await Notification.allPending();
+  const ids = pending.filter(isOurs).map((n) => n.identifier);
+  if (ids.length) await Notification.removePending(ids);
+  for (const it of items) {
+    const n = new Notification();
+    n.identifier = it.id;
+    n.threadIdentifier = "hapgyeok";
+    n.title = it.title;
+    n.body = it.body;
+    n.openURL = it.url;
+    n.setTriggerDate(it.date);
+    await n.schedule();
+  }
+  return items;
+}
+
+/** 설정 화면 표시용: 예약된 우리 알림 [{ id, title, body, time(ms) }] (시각 순) */
+async function summary() {
+  const pending = await Notification.allPending();
+  return pending
+    .filter((n) => n.identifier && n.identifier.indexOf(PREFIX) === 0)
+    .map((n) => ({ id: n.identifier, title: n.title, body: n.body, time: n.nextTriggerDate ? n.nextTriggerDate.getTime() : null }))
+    .sort((x, y) => (x.time || 0) - (y.time || 0));
+}
+
+/** 알림이 잘 오는지 확인용: seconds초 뒤 한 번 */
+async function sendTest(seconds) {
+  const n = new Notification();
+  n.identifier = PREFIX + "test";
+  n.title = "합격앱 테스트 알림";
+  n.body = "알림이 잘 와요! 18:30 체크인도 이렇게 와요.";
+  n.openURL = appUrl("settings");
+  n.setTriggerDate(new Date(Date.now() + (seconds || 5) * 1000));
+  await n.schedule();
+}
+
+module.exports = {
+  PREFIX,
+  HORIZON_DAYS,
+  TITLES,
+  TIMER_ID,
+  appUrl,
+  atTime,
+  checkinBody,
+  buildSchedule,
+  timerEndItem,
+  restEndItem,
+  timerItems,
+  syncTimer,
+  reschedule,
+  summary,
+  sendTest,
+  scheduleTimerEnd,
+  cancelTimerEnd,
+};
+
+};
+__defs["actions"]=function(module,exports){
+// actions.js — 화면(WebView)에서 온 메시지 처리
+// Scriptable API는 직접 쓰지 않고, store·notify를 주입받는다 (윈도우 미리보기에서도 같은 코드를 씀).
+
+function _imp(n) {
+  if (typeof require === "function") return require("./" + n);
+  try { return importModule(n); } catch (e) { return importModule("lib/" + n); }
+}
+const dates = _imp("dates");
+const race = _imp("race");
+const plan = _imp("plan");
+const quotes = _imp("quotes");
+const settingsLib = _imp("settings");
+const timer = _imp("timer");
+const postpone = _imp("postpone");
+const srs = _imp("srs");
+const stats = _imp("stats");
+
+function newId(prefix, nowMs) {
+  return prefix + nowMs.toString(36) + Math.floor(Math.random() * 46656).toString(36);
+}
+
+function cleanText(s, max) {
+  return String(s == null ? "" : s).replace(/\r\n/g, "\n").trim().slice(0, max);
+}
+
+const DAY_LONG = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"];
+
+function monthDay(dateStr) {
+  const [, m, d] = dateStr.split("-").map(Number);
+  return m + "월 " + d + "일";
+}
+
+/** 화면에 바로 쓸 계산값 */
+function buildView(data, todayStr, nowMs) {
+  const s = data.settings;
+  const wd = dates.weekdayIndex(todayStr);
+  const yesterday = dates.addDays(todayStr, -1);
+  const name = (id) => plan.subjectShort(data, id);
+
+  const weekPlanSummary = data.weekPlan
+    .map((p, i) => {
+      const lbl = plan.dayPlan(data, dates.addDays(dates.weekStart(todayStr), i)).label;
+      return lbl ? dates.WEEKDAY_NAMES[i] + " " + lbl : null;
+    })
+    .filter(Boolean);
+
+  const todayPlan = plan.dayPlan(data, todayStr);
+  const reviewIds = plan.reviewTargets(data, todayStr, false);
+  const yJournal = plan.journalOn(data, yesterday);
+  const firstSubject = data.subjects[0] ? data.subjects[0].id : "";
+  const focus = plan.focusSubjects(data, todayStr);
+  const studyDefault = focus[0] || data.ui.lastTimerSubject || firstSubject;
+  const reviewDefault = reviewIds[0] || plan.dayPlan(data, yesterday).subjects[0] || studyDefault;
+
+  return {
+    now: nowMs == null ? Date.now() : nowMs,
+    today: todayStr,
+    todayLabel: monthDay(todayStr) + " " + DAY_LONG[wd],
+    dayName: DAY_LONG[wd],
+    quote: quotes.quoteOfDay(todayStr, quotes.activeQuotes(s.quotes)),
+    exam: dates.currentExam(s, todayStr),
+    dday1: dates.dDay(todayStr, s.exam1Date),
+    dday2: dates.dDay(todayStr, s.exam2Date),
+    exam1Label: monthDay(s.exam1Date),
+    exam2Label: monthDay(s.exam2Date),
+    race: race.raceState(data, todayStr),
+    todayPlan: todayPlan,
+    weekPlanSummary: weekPlanSummary.slice(0, 3).join(" · ") + (weekPlanSummary.length > 3 ? " …" : ""),
+    defaultQuoteCount: quotes.DEFAULT_QUOTES.length,
+
+    todayStudy: plan.minutesOn(data.sessions, todayStr, "study"),
+    todayReview: plan.minutesOn(data.sessions, todayStr, "review"),
+    review: {
+      ids: reviewIds,
+      names: reviewIds.map(name),
+      note: (yJournal && yJournal.reviewTomorrow) || "",
+    },
+    week: plan.weekGoalStatus(data, todayStr),
+    streak: plan.streak(data, todayStr),
+    summary: plan.sessionSummary(data.sessions, todayStr).map((r) => Object.assign({ name: name(r.subjectId) }, r)),
+    journal: plan.journalOn(data, todayStr),
+    timerDefaults: { study: studyDefault, review: reviewDefault },
+
+    focus: focus,
+    freePick: {
+      count: todayPlan.freePick,
+      candidates: todayPlan.freePick > 0 ? plan.freePickCandidates(data, todayStr) : [],
+      picks: plan.todayPicks(data, todayStr),
+    },
+    weekPlanRows: data.weekPlan.map((p, i) => {
+      const parts = [];
+      if (p.weeklyReview) parts.push("이번 주 복습");
+      if (p.subjects.length) parts.push(p.subjects.map(name).join(" · "));
+      if (p.freePick) parts.push("이번 주 공부한 과목 중 " + p.freePick + "과목 선택");
+      return parts.length ? parts.join(" + ") : "쉬는 날";
+    }),
+    todayIndex: wd,
+    postponed: plan.postponedOn(data, todayStr),
+    postponeImpact: postpone.impact(data, todayStr),
+    postponeReasons: postpone.REASONS,
+
+    memo: srs.dueSummary(data.cards, todayStr),
+    folders: srs.folders(data.subjects, data.cards, todayStr),
+    srsIntervals: srs.INTERVALS,
+
+    stats: {
+      weekTable: stats.weekTable(data, todayStr),
+      weekTotals: stats.weekTotals(data, todayStr),
+      subjects: stats.subjectTotals(data, todayStr.slice(0, 7)),
+      postponesThisMonth: stats.postponesInMonth(data, todayStr.slice(0, 7)),
+      scores1: stats.scoreList(data, 1),
+      scores2: stats.scoreList(data, 2),
+      journals: stats.recentJournals(data, 7),
+    },
+  };
+}
+
+/**
+ * deps: { store, notify: { reschedule, summary, sendTest, scheduleTimerEnd, cancelTimerEnd }, now: () => Date }
+ */
+function createActions(deps) {
+  const store = deps.store;
+  const notify = deps.notify;
+  const now = deps.now || (() => new Date());
+  const todayStr = () => dates.toDateStr(now());
+
+  async function safe(fn) {
+    try {
+      return await fn();
+    } catch (e) {
+      console.error("알림 처리 실패: " + e);
+      return null;
+    }
+  }
+
+  async function notifSummary() {
+    try {
+      return await notify.summary();
+    } catch (e) {
+      return { error: String(e && e.message ? e.message : e) };
+    }
+  }
+
+  async function state() {
+    const data = store.load().data;
+    const n = now();
+    return { data: data, view: buildView(data, dates.toDateStr(n), n.getTime()), notif: await notifSummary() };
+  }
+
+  function subjectName(d, id) {
+    const s = d.subjects.find((x) => x.id === id);
+    return s ? s.short : id;
+  }
+
+  /** queue의 지금 과목으로 타이머 시작 */
+  function startQueueItem(d, nowMs) {
+    const q = d.ui.queue;
+    const it = q.items[q.index];
+    const nx = q.items[q.index + 1];
+    d.ui.activeTimer = timer.create(
+      {
+        subjectId: it.subjectId,
+        kind: q.kind,
+        durationMin: q.mode === "timer" ? it.minutes : 0,
+        nextName: nx ? subjectName(d, nx.subjectId) : null,
+        breakMin: q.breakMin,
+        blockMin: q.mode === "stopwatch" ? q.blockMin : 0,
+      },
+      nowMs
+    );
+    d.ui.lastTimerSubject = it.subjectId;
+  }
+
+  async function syncTimerNotifs(data) {
+    await safe(() => (notify.syncTimer ? notify.syncTimer(data.ui, now()) : notify.scheduleTimerEnd(data.ui.activeTimer, now())));
+  }
+
+  function needTimer(d) {
+    if (!d.ui.activeTimer) throw new Error("진행 중인 타이머가 없어요");
+    return d.ui.activeTimer;
+  }
+
+  const handlers = {
+    getState: () => state(),
+
+    saveSettings: async (p) => {
+      const data = store.update((d) => {
+        d.settings = settingsLib.sanitizeSettings(p && p.settings, d.settings);
+      });
+      await safe(() => notify.reschedule(data, now()));
+      return state();
+    },
+
+    rescheduleNotifications: async () => {
+      await notify.reschedule(store.load().data, now());
+      return state();
+    },
+
+    testNotification: async () => {
+      await notify.sendTest(5);
+      return true;
+    },
+
+    // ── 타이머 ──
+    // 과목 하나: startTimer / 여러 과목 이어서: startQueue (ui.queue + 과목 사이 휴식 ui.rest)
+    startTimer: async (p) => {
+      const t = timer.create(p, now().getTime());
+      const data = store.update((d) => {
+        if (!d.subjects.some((s) => s.id === t.subjectId)) throw new Error("과목을 골라 주세요");
+        d.ui.activeTimer = t;
+        d.ui.lastTimerSubject = t.subjectId;
+        d.ui.queue = null;
+        d.ui.rest = null;
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    startQueue: async (p) => {
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        d.ui.queue = timer.sanitizeQueue(p, d.subjects.map((s) => s.id), d.settings.dayMinGoal, todayStr());
+        d.ui.rest = null;
+        d.ui.timerPrefs = { mode: d.ui.queue.mode, breakMin: d.ui.queue.breakMin, blockMin: d.ui.queue.blockMin || (d.ui.timerPrefs && d.ui.timerPrefs.blockMin) || 50 };
+        startQueueItem(d, nowMs);
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    /** 휴식 끝 (또는 건너뛰기) → 다음 과목 시작 */
+    startNext: async () => {
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        if (!d.ui.queue || d.ui.queue.index >= d.ui.queue.items.length) throw new Error("다음 과목이 없어요");
+        d.ui.rest = null;
+        startQueueItem(d, nowMs);
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    /** 스톱워치: 공부 블록을 채움 → 멈추고 휴식 */
+    takeBreak: async () => {
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        const t = needTimer(d);
+        const blocks = t.blockMin ? Math.floor(timer.elapsedMs(t, nowMs) / (t.blockMin * 60000)) : (t.blocksDone || 0);
+        d.ui.activeTimer = Object.assign(timer.pause(t, nowMs), { blocksDone: Math.max(blocks, t.blocksDone || 0) });
+        d.ui.rest = timer.createRest(t.breakMin || 10, nowMs, "block", null);
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    /** 스톱워치: 쉬라는 안내를 넘기고 계속 */
+    skipBlock: async () => {
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        const t = needTimer(d);
+        if (t.blockMin) t.blocksDone = Math.max(t.blocksDone || 0, Math.floor(timer.elapsedMs(t, nowMs) / (t.blockMin * 60000)));
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    /** 스톱워치: 휴식 끝 → 다시 재기 */
+    endBreak: async () => {
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        d.ui.rest = null;
+        if (d.ui.activeTimer) d.ui.activeTimer = timer.resume(d.ui.activeTimer, nowMs);
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    pauseTimer: async () => {
+      const data = store.update((d) => {
+        d.ui.activeTimer = timer.pause(needTimer(d), now().getTime());
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    resumeTimer: async () => {
+      const data = store.update((d) => {
+        d.ui.activeTimer = timer.resume(needTimer(d), now().getTime());
+        d.ui.rest = null;
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    /**
+     * 끝내기 → 세션 저장. 반환에 saved(저장된 세션 또는 null), next(다음 과목이 남았는지)
+     * p.stop: 여러 과목 중이어도 오늘은 여기까지
+     */
+    finishTimer: async (p) => {
+      let saved = null, next = false;
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        const t = needTimer(d);
+        saved = timer.toSession(t, nowMs, "s" + nowMs.toString(36) + Math.floor(Math.random() * 1296).toString(36));
+        if (saved) d.sessions.push(saved);
+        d.ui.activeTimer = null;
+        d.ui.rest = null;
+        const q = d.ui.queue;
+        if (q && !(p && p.stop) && q.index + 1 < q.items.length) {
+          q.index++;
+          next = true;
+          const nm = subjectName(d, q.items[q.index].subjectId);
+          if (q.breakMin > 0) d.ui.rest = timer.createRest(q.breakMin, nowMs, "next", nm);
+          else startQueueItem(d, nowMs);
+        } else d.ui.queue = null;
+      });
+      await syncTimerNotifs(data);
+      await safe(() => notify.reschedule(data, now()));
+      return Object.assign(await state(), { saved: saved, next: next });
+    },
+
+    /** 과목 사이 휴식 중에 "오늘은 여기까지" */
+    endQueue: async () => {
+      const data = store.update((d) => {
+        d.ui.queue = null;
+        d.ui.rest = null;
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    cancelTimer: async () => {
+      const data = store.update((d) => {
+        d.ui.activeTimer = null;
+        d.ui.queue = null;
+        d.ui.rest = null;
+      });
+      await syncTimerNotifs(data);
+      return state();
+    },
+
+    // ── 과목 추가·이름 바꾸기·지우기 ──
+    // 지운 과목: 요일별 계획에서 빠지고 그 과목 암기 카드도 지워짐. 공부 시간 기록은 남김(레이스 누적 유지).
+    saveSubjects: async (p) => {
+      let removedCards = 0;
+      const nowMs = now().getTime();
+      const data = store.update((d) => {
+        const r = settingsLib.sanitizeSubjects(p.subjects, d.subjects, (i) => "u" + nowMs.toString(36) + i);
+        const t = d.ui.activeTimer;
+        if (t && r.removed.indexOf(t.subjectId) >= 0) throw new Error("지금 공부 중인 과목은 지울 수 없어요");
+        d.subjects = r.subjects;
+        const ids = r.subjects.map((s) => s.id);
+        d.weekPlan = d.weekPlan.map((wp) => Object.assign({}, wp, { subjects: wp.subjects.filter((id) => ids.indexOf(id) >= 0) }));
+        const before = d.cards.length;
+        d.cards = d.cards.filter((c) => ids.indexOf(c.subjectId) >= 0);
+        removedCards = before - d.cards.length;
+        if (ids.indexOf(d.ui.lastCardSubject) < 0) { d.ui.lastCardSubject = ids[0]; d.ui.lastCardUnit = ""; }
+        if (d.ui.lastTimerSubject && ids.indexOf(d.ui.lastTimerSubject) < 0) d.ui.lastTimerSubject = null;
+        if (d.ui.todayPick) d.ui.todayPick.subjects = (d.ui.todayPick.subjects || []).filter((id) => ids.indexOf(id) >= 0);
+        if (d.ui.queue && d.ui.queue.items.some((it) => ids.indexOf(it.subjectId) < 0)) { d.ui.queue = null; d.ui.rest = null; }
+      });
+      await safe(() => notify.reschedule(data, now()));
+      return Object.assign(await state(), { removedCards: removedCards });
+    },
+
+    // ── 요일별 계획 ──
+    saveWeekPlan: async (p) => {
+      const data = store.update((d) => {
+        d.weekPlan = settingsLib.sanitizeWeekPlan(p.weekPlan, d.weekPlan, d.subjects.map((s) => s.id));
+      });
+      await safe(() => notify.reschedule(data, now()));
+      return state();
+    },
+
+    /** 그날 고를 과목 (freePick) — 오늘 것만 저장 */
+    // 첫 실행 안내를 닫음
+    dismissWelcome: async () => {
+      store.update((d) => {
+        d.ui.welcomed = true;
+      });
+      return state();
+    },
+
+    setTodayPick: async (p) => {
+      const data = store.update((d) => {
+        const ids = d.subjects.map((s) => s.id);
+        const max = plan.dayPlan(d, todayStr()).freePick;
+        const subs = (Array.isArray(p.subjects) ? p.subjects : []).filter((id, k, arr) => ids.indexOf(id) >= 0 && arr.indexOf(id) === k);
+        d.ui.todayPick = { date: todayStr(), subjects: subs.slice(0, Math.max(0, max)) };
+      });
+      await safe(() => notify.reschedule(data, now()));
+      return state();
+    },
+
+    // ── 미루기 ──
+    postpone: async (p) => {
+      const reason = postpone.REASONS.indexOf(p.reason) >= 0 ? p.reason : null;
+      const data0 = store.load().data;
+      if (!reason && data0.settings.requireReasonToPostpone) throw new Error("미루는 이유를 골라 주세요");
+      const date = todayStr();
+      const data = store.update((d) => {
+        d.postpones = d.postpones.filter((x) => x.date !== date);
+        d.postpones.push({ date: date, reason: reason, phraseShown: String(p.phraseShown || "").slice(0, 200) });
+      });
+      await safe(() => notify.reschedule(data, now()));
+      return state();
+    },
+
+    // ── 암기 카드 ──
+    /** cards: [{ q, a, star }] 또는 bulkText. subjectId·unit 공통 */
+    addCards: async (p) => {
+      const nowD = now();
+      const t = todayStr();
+      let list = Array.isArray(p.cards) ? p.cards : [];
+      let skipped = 0;
+      if (typeof p.bulkText === "string") {
+        const r = srs.parseBulk(p.bulkText);
+        list = r.cards;
+        skipped = r.skipped;
+      }
+      const unit = cleanText(p.unit, 40) || "기타";
+      let added = 0;
+      store.update((d) => {
+        if (!d.subjects.some((s) => s.id === p.subjectId)) throw new Error("과목을 골라 주세요");
+        for (const c of list) {
+          const q = cleanText(c.q, 500), a = cleanText(c.a, 4000);
+          if (!q || !a) continue;
+          d.cards.push({
+            id: newId("c", nowD.getTime() + added),
+            subjectId: p.subjectId,
+            unit: unit,
+            q: q,
+            a: a,
+            star: !!c.star,
+            stage: 0,
+            dueDate: t,
+            lastReviewed: null,
+            seenInWidget: 0,
+            reps: 0,
+            createdAt: dates.toDateStr(nowD) + "T" + nowD.toTimeString().slice(0, 8),
+          });
+          added++;
+        }
+        if (!added) throw new Error("질문과 정답을 모두 적어 주세요");
+        d.ui.lastCardSubject = p.subjectId;
+        d.ui.lastCardUnit = unit;
+      });
+      return Object.assign(await state(), { added: added, skipped: skipped });
+    },
+
+    parseBulk: async (p) => srs.parseBulk(p.text),
+
+    updateCard: async (p) => {
+      store.update((d) => {
+        const c = d.cards.find((x) => x.id === p.id);
+        if (!c) throw new Error("카드를 찾을 수 없어요");
+        if (p.q != null) c.q = cleanText(p.q, 500) || c.q;
+        if (p.a != null) c.a = cleanText(p.a, 4000) || c.a;
+        if (p.unit != null) c.unit = cleanText(p.unit, 40) || c.unit;
+        if (p.subjectId && d.subjects.some((s) => s.id === p.subjectId)) c.subjectId = p.subjectId;
+        if (typeof p.star === "boolean") c.star = p.star;
+      });
+      return state();
+    },
+
+    deleteCard: async (p) => {
+      store.update((d) => {
+        d.cards = d.cards.filter((x) => x.id !== p.id);
+      });
+      return state();
+    },
+
+    /** 단원 통째로 지우기. 반환에 removed(지운 장 수) */
+    deleteUnit: async (p) => {
+      let removed = 0;
+      store.update((d) => {
+        const keep = d.cards.filter((x) => !(x.subjectId === p.subjectId && (x.unit || "") === (p.unit || "")));
+        removed = d.cards.length - keep.length;
+        d.cards = keep;
+      });
+      return Object.assign(await state(), { removed: removed });
+    },
+
+    reviewCard: async (p) => {
+      const t = todayStr();
+      let updated = null;
+      store.update((d) => {
+        const i = d.cards.findIndex((x) => x.id === p.id);
+        if (i < 0) throw new Error("카드를 찾을 수 없어요");
+        updated = p.known ? srs.know(d.cards[i], t) : srs.forgot(d.cards[i], t);
+        d.cards[i] = updated;
+      });
+      return Object.assign(await state(), { card: updated });
+    },
+
+    // ── 점수 ──
+    saveScore: async (p) => {
+      const round = p.round === 2 ? 2 : 1;
+      store.update((d) => {
+        const ids = d.subjects.filter((s) => s.round === round).map((s) => s.id);
+        const items = ids.map((id) => {
+          const it = (p.items || []).find((x) => x.subjectId === id);
+          const n = it ? Number(it.score) : NaN;
+          return { subjectId: id, score: it && it.score !== "" && isFinite(n) ? Math.max(0, Math.min(100, Math.round(n * 10) / 10)) : null };
+        });
+        if (items.every((x) => x.score == null)) throw new Error("점수를 입력해 주세요");
+        const entry = {
+          id: p.id || newId("x", now().getTime()),
+          date: dates.isValidDateStr(p.date) ? p.date : todayStr(),
+          round: round,
+          label: cleanText(p.label, 40) || "모의고사",
+          items: items,
+        };
+        d.scores = d.scores.filter((x) => x.id !== entry.id);
+        d.scores.push(entry);
+      });
+      return state();
+    },
+
+    deleteScore: async (p) => {
+      store.update((d) => {
+        d.scores = d.scores.filter((x) => x.id !== p.id);
+      });
+      return state();
+    },
+
+    // ── 백업 ──
+    exportBackup: async () => {
+      const data = store.load().data;
+      if (!deps.exportBackup) throw new Error("이 환경에서는 내보낼 수 없어요");
+      await deps.exportBackup(JSON.stringify(data, null, 2), "hapgyeok-backup-" + todayStr() + ".json");
+      return true;
+    },
+
+    /** 백업 불러오기 (지금 데이터는 data.backup.json으로 한 번 남는다) */
+    importBackup: async (p) => {
+      let d;
+      try {
+        d = JSON.parse(String((p && p.json) || ""));
+      } catch (e) {
+        throw new Error("백업 파일을 읽을 수 없어요");
+      }
+      if (!d || typeof d !== "object" || !d.settings || !Array.isArray(d.sessions) || !Array.isArray(d.subjects)) {
+        throw new Error("합격앱 백업 파일이 아니에요");
+      }
+      store.save(d);
+      const data = store.load().data; // 빠진 값 채우기
+      await safe(() => notify.reschedule(data, now()));
+      return state();
+    },
+
+    // ── 일지 (하루 1개, 덮어쓰기) ──
+    saveJournal: async (p) => {
+      const date = dates.isValidDateStr(p.date) ? p.date : todayStr();
+      const focus = Math.round(Number(p.focus));
+      const entry = {
+        date: date,
+        did: String(p.did || "").slice(0, 4000),
+        reviewTomorrow: String(p.reviewTomorrow || "").slice(0, 2000),
+        focus: focus >= 1 && focus <= 5 ? focus : null,
+      };
+      store.update((d) => {
+        d.journals = d.journals.filter((j) => j.date !== date);
+        d.journals.push(entry);
+        d.journals.sort((a, b) => (a.date < b.date ? -1 : 1));
+      });
+      return state();
+    },
+  };
+
+  /** msg = { id, type, payload } → { id, ok, result | error } */
+  async function handle(msg) {
+    const fn = handlers[msg && msg.type];
+    if (!fn) return { id: msg && msg.id, ok: false, error: "모르는 요청: " + (msg && msg.type) };
+    try {
+      return { id: msg.id, ok: true, result: await fn(msg.payload || {}) };
+    } catch (e) {
+      return { id: msg.id, ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  }
+
+  return { handle: handle, state: state };
+}
+
+module.exports = { buildView, createActions };
+
+};
+
+(function () {
+  window.__WEB_APP__ = true;
+  var KEY = "hapgyeok:";
+  var now = function () { return new Date(); };
+
+  var fm = {
+    documentsDirectory: function () { return "/docs"; },
+    joinPath: function (a, b) { return a.replace(/\/$/, "") + "/" + b; },
+    fileExists: function (p) { return p === "/docs/hapgyeok" || localStorage.getItem(KEY + p) !== null; },
+    createDirectory: function () {},
+    readString: function (p) { var v = localStorage.getItem(KEY + p); if (v === null) throw new Error("없음 " + p); return v; },
+    writeString: function (p, s) {
+      try { localStorage.setItem(KEY + p, s); }
+      catch (e) { throw new Error("저장 공간이 부족해요. 설정 → 백업 내보내기 후 오래된 카드를 정리해 주세요."); }
+    },
+    remove: function (p) { localStorage.removeItem(KEY + p); },
+    copy: function (a, b) { var v = localStorage.getItem(KEY + a); if (v !== null) fm.writeString(b, v); }
+  };
+
+  // 브라우저가 저장 공간을 함부로 지우지 않게 요청 (지원하는 브라우저만)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+  var dates = require("dates");
+  var store = require("store").createStore({ fm: fm, defaults: require("defaults"), today: dates.toDateStr(now()) });
+  var noop = function () { return Promise.resolve([]); };
+  var webNotify = { reschedule: noop, summary: noop, sendTest: noop, syncTimer: noop, scheduleTimerEnd: noop, cancelTimerEnd: noop };
+
+  var actions = require("actions").createActions({
+    store: store,
+    notify: webNotify,
+    now: now,
+    exportBackup: function (json, filename) {
+      var blob = new Blob([json], { type: "application/json" });
+      // 휴대폰: 공유 시트로 (파일 앱·카톡 등에 저장). 안 되면 내려받기
+      try {
+        var file = new File([blob], filename, { type: "application/json" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: filename }).catch(function (e) {
+            if (e && e.name === "AbortError") return;
+            throw e;
+          });
+        }
+      } catch (e) {}
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return Promise.resolve();
+    },
+  });
+  window.__PREVIEW_HANDLE__ = actions.handle;
+})();
+</script></head><body><div id="screen"><div class="placeholder">화면 준비 중…<br><small>이 글자만 계속 보이면 화면 코드가 실행되지 않은 거예요.</small></div></div><nav id="tabs"></nav><div id="toast" role="status"></div><script>(function pageMain(initial, startScreen) {
+  "use strict";
+
+  var WEB = !!window.__WEB_APP__; // 공유용 웹앱 (위젯·예약 알림 없음)
+
+  // ───────── bridge ─────────
+  var seq = 0;
+  var pending = {};
+  var queue = [];
+  var waiter = null;
+
+  window.__nextMessage = function () {
+    // eslint-disable-next-line no-undef
+    var done = completion; // Scriptable이 evaluateJavaScript(…, true) 때 넣어주는 함수
+    if (queue.length) done(JSON.stringify(queue.shift()));
+    else waiter = done;
+  };
+  window.__onResult = function (res) {
+    var p = pending[res.id];
+    if (!p) return;
+    delete pending[res.id];
+    if (res.ok) p.resolve(res.result);
+    else p.reject(new Error(res.error || "오류"));
+  };
+  // 스크립트 쪽이 멈추면(예: 단축어의 Run Script가 취소됨) 답이 영영 안 온다 → 10초 뒤 안내
+  var LOST_MSG = "앱과 연결이 끊겨서 저장이 안 돼요. 왼쪽 위 ✕로 닫고 다시 열어 주세요.";
+  function showLost() {
+    if (document.getElementById("lost")) return;
+    var b = document.createElement("div");
+    b.id = "lost";
+    b.setAttribute("role", "alert");
+    b.style.cssText = "position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;background:#3A1E10;border:1px solid #FF9F43;color:#FFD9B8;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5";
+    b.textContent = LOST_MSG;
+    document.body.appendChild(b);
+  }
+  function call(type, payload) {
+    return new Promise(function (resolve, reject) {
+      var id = ++seq;
+      pending[id] = { resolve: resolve, reject: reject };
+      var msg = { id: id, type: type, payload: payload || {} };
+      if (type !== "exportBackup") {
+        setTimeout(function () {
+          if (!pending[id]) return;
+          delete pending[id];
+          showLost();
+          reject(new Error(LOST_MSG));
+        }, 10000);
+      }
+      if (window.__PREVIEW_HANDLE__) {
+        window.__PREVIEW_HANDLE__(msg).then(window.__onResult);
+        return;
+      }
+      if (waiter) {
+        var w = waiter;
+        waiter = null;
+        w(JSON.stringify(msg));
+      } else queue.push(msg);
+    });
+  }
+
+  // ───────── 상태 ─────────
+  var TAB_IDS = ["home", "timer", "memo", "stats", "settings"];
+  var SCREENS = TAB_IDS.concat(["journal", "weekplan", "postpone", "memoAdd", "memoReview", "memoUnit", "subjects"]);
+  // 위젯에서 암기 카드를 누르면 "memoQuick:<카드id>" → 그 카드부터 바로 넘겨보는 화면
+  var quickCard = null;
+  if (typeof startScreen === "string" && startScreen.indexOf("memoQuick") === 0) {
+    quickCard = startScreen.split(":")[1] || "";
+    startScreen = "memoReview";
+  }
+  var S = {
+    data: null,
+    view: null,
+    notif: null,
+    tab: SCREENS.indexOf(startScreen) >= 0 ? startScreen : "home",
+    drafts: {},
+    offset: 0, // 스크립트 쪽 시각 - 페이지 시각
+    tf: null, // 타이머 설정 폼 { kind, subjectId, preset(15|25|50|"custom"|0), customMin }
+    jf: null, // 일지 폼 { did, reviewTomorrow, focus }
+    doneShown: false,
+  };
+
+  var $screen = document.getElementById("screen");
+  var $tabs = document.getElementById("tabs");
+  var $toast = document.getElementById("toast");
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    $toast.textContent = msg;
+    $toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      $toast.classList.remove("show");
+    }, 1800);
+  }
+
+  function fmtDDay(n) {
+    return n > 0 ? "D-" + n : n === 0 ? "D-DAY" : "D+" + -n;
+  }
+
+  // ───────── 아이콘 ─────────
+  var ICON = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+    memo: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 10h7M9 14h7M9 18h4"/>',
+    stats: '<path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/>',
+    settings: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  };
+  var TAB_LABEL = { home: "오늘", timer: "타이머", memo: "암기", stats: "기록", settings: "설정" };
+
+  function renderTabs() {
+    $tabs.innerHTML = TAB_IDS.map(function (id) {
+      return (
+        '<button data-act="tab" data-tab="' + id + '" class="' + (S.tab === id ? "on" : "") + '">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        ICON[id] + "</svg>" + TAB_LABEL[id] + "</button>"
+      );
+    }).join("");
+  }
+
+  // ───────── 고양이 레이스 (디자인 Main의 SVG) ─────────
+  function catGhost(x) {
+    return (
+      '<g transform="translate(' + x + ' 70) scale(1.35)" fill="none" stroke="#8A929B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.5">' +
+      '<path d="M-11 -14 C-20 -16 -21 -29 -13 -29"/><ellipse cx="0" cy="-12" rx="12" ry="8"/><circle cx="12" cy="-22" r="10"/>' +
+      '<path d="M4 -28 L5 -37 L11 -31.5 M13 -31.5 L19 -37 L20 -28"/><path d="M7 -6 L11 0 M3 -5 L1 0 M-6 -6 L-11 -1 M-9 -7 L-5 0"/></g>'
+    );
+  }
+  // 귀여운 얼굴: 큰 동그란 머리, 반짝이는 눈, 분홍 코·귓속, ω 입, 볼터치, 수염 (lib/cat.js와 같은 모양)
+  function catMe(x) {
+    return (
+      '<g transform="translate(' + x + ' 70) scale(1.35)" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M-11 -14 C-21 -16 -22 -30 -13 -30" fill="none" stroke="#F5B451" stroke-width="4"/>' +
+      '<path d="M7 -6 L11 0 M3 -5 L1 0 M-6 -6 L-11 -1 M-9 -7 L-5 0" stroke="#F5B451" stroke-width="3.5" fill="none"/>' +
+      '<ellipse cx="0" cy="-12" rx="12" ry="8" fill="#F5B451"/>' +
+      '<path d="M-4 -19 L-2 -13 M1 -20 L2 -13" stroke="#D98A2B" stroke-width="2" fill="none"/>' +
+      '<path d="M4 -28 L5 -37 L11 -31.5 Z M13 -31.5 L19 -37 L20 -28 Z" fill="#F5B451" stroke="#F5B451" stroke-width="1.5"/>' +
+      '<path d="M5.8 -29.5 L6.4 -34.3 L9.6 -31.4 Z M14.4 -31.4 L17.6 -34.3 L18.2 -29.5 Z" fill="#FFB3C1"/>' +
+      '<circle cx="12" cy="-22" r="10" fill="#F5B451"/>' +
+      '<path d="M10 -31 L11 -28 M14 -31 L13 -28" stroke="#D98A2B" stroke-width="1.4" fill="none"/>' +
+      '<circle cx="8.3" cy="-22.5" r="2.4" fill="#1A1208"/><circle cx="15.7" cy="-22.5" r="2.4" fill="#1A1208"/>' +
+      '<circle cx="9.1" cy="-23.4" r="0.9" fill="#FFFFFF"/><circle cx="16.5" cy="-23.4" r="0.9" fill="#FFFFFF"/>' +
+      '<ellipse cx="5.6" cy="-18.4" rx="2" ry="1.3" fill="#FF8FA3" opacity="0.75"/><ellipse cx="18.4" cy="-18.4" rx="2" ry="1.3" fill="#FF8FA3" opacity="0.75"/>' +
+      '<path d="M11.1 -19.8 h1.8 l-0.9 1.1 Z" fill="#FF6F8E" stroke="#FF6F8E" stroke-width="0.6"/>' +
+      '<path d="M10 -17.6 q1 1.3 2 0 q1 1.3 2 0" stroke="#1A1208" stroke-width="0.9" fill="none"/>' +
+      '<path d="M20.5 -20 l4.5 -0.8 M20.5 -18.3 l4.5 0.8 M3.5 -20 l-4.5 -0.8 M3.5 -18.3 l-4.5 0.8" stroke="#FFE2C4" stroke-width="0.7" fill="none"/></g>'
+    );
+  }
+  function raceSvg(r) {
+    var X = function (f) {
+      return (34 + 250 * f).toFixed(1); // 꼬리·귀가 잘리지 않게 양끝 여유
+    };
+    var me = X(r.meFrac), ghost = X(r.ghostFrac), cp = X(r.cp1Frac);
+    // 두 고양이가 가까우면 이름표가 겹치지 않게 양옆으로 벌림
+    var meL = Number(me), ghL = Number(ghost);
+    if (Math.abs(meL - ghL) < 30) {
+      if (meL >= ghL) { meL += 12; ghL -= 12; } else { meL -= 12; ghL += 12; }
+    }
+    meL = Math.max(12, Math.min(306, meL));
+    ghL = Math.max(14, Math.min(304, ghL));
+    if (Math.abs(meL - ghL) < 22) ghL = meL >= ghL ? meL - 24 : meL + 24;
+    return (
+      '<svg width="100%" viewBox="0 0 318 94" role="img" aria-label="합격 레이스">' +
+      '<line x1="10" y1="74" x2="308" y2="74" stroke="#2A2F35" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="10" y1="74" x2="' + me + '" y2="74" stroke="#A6E35A" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="' + cp + '" y1="66" x2="' + cp + '" y2="82" stroke="#7CC0FF" stroke-width="2"/>' +
+      '<text x="' + cp + '" y="93" text-anchor="middle" fill="#A1A8B0" font-size="10">1차</text>' +
+      '<path d="M306 44 V71 M306 44 h11 l-3 4 l3 4 h-11" fill="#F2F4F5" stroke="#F2F4F5" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<text x="298" y="93" text-anchor="middle" fill="#A1A8B0" font-size="10">2차 합격</text>' +
+      catGhost(ghost) +
+      '<text x="' + ghL.toFixed(1) + '" y="11" text-anchor="middle" fill="#8A929B" font-size="10">계획</text>' +
+      catMe(me) +
+      '<text x="' + meL.toFixed(1) + '" y="11" text-anchor="middle" fill="#F5B451" font-size="10" font-weight="700">나</text></svg>'
+    );
+  }
+
+  // ───────── 화면: 첫 실행 안내 ─────────
+  function renderWelcome() {
+    var s = S.data.settings;
+    var step = function (n, title, body) {
+      return '<div style="display:flex;gap:12px;align-items:flex-start"><span style="width:26px;height:26px;border-radius:13px;background:var(--inner);color:var(--study);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">' + n + "</span>" +
+        '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">' + title + '</span><span style="font-size:13px;color:var(--sub);line-height:1.5">' + body + "</span></div></div>";
+    };
+    return '<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px"><span style="font-size:13px;color:var(--study);font-weight:600">반가워요!</span>' +
+      '<span style="font-size:26px;font-weight:700;line-height:1.35">주택관리사 합격 레이스를<br>시작해 볼까요?</span>' +
+      '<span style="font-size:14px;color:var(--sub);line-height:1.5">퇴근 후 저녁 한 번 한 번이 쌓여서 합격이 돼요. 먼저 시험일만 확인해 주세요.</span></div>' +
+      '<div class="card">' +
+      '<label class="row"><span class="lbl"><span style="color:var(--study)">●</span> 1차 시험일</span>' +
+      '<input class="field" type="date" data-field="exam1Date" value="' + esc(s.exam1Date) + '"></label>' +
+      '<label class="row"><span class="lbl"><span style="color:var(--exam2)">●</span> 2차 시험일</span>' +
+      '<input class="field" type="date" data-field="exam2Date" value="' + esc(s.exam2Date) + '"></label></div>' +
+      '<div class="card" style="padding:16px;gap:14px">' +
+      step(1, "하루 최소 " + s.dayMinGoal + "분만", "피곤한 날도 이것만은 꼭. 목표는 설정에서 바꿀 수 있어요.") +
+      step(2, "요일별 과목은 정해져 있어요", esc(S.view.weekPlanSummary) + " · 설정 → 요일별 계획에서 바꿔요.") +
+      step(3, "외울 것은 암기 노트에", "카드로 만들어 두면 1·3·7·14·30일 간격으로 다시 보여줘요.") +
+      (WEB
+        ? step(4, "홈 화면에 추가해 보세요", "아이폰은 Safari 공유 버튼 → [홈 화면에 추가], 갤럭시는 크롬 메뉴(⋮) → [홈 화면에 추가]. 앱처럼 열려요.")
+        : step(4, "위젯도 붙여 보세요", "홈 화면에 합격위젯을 추가하고 Parameter에 race · memo · today · week · quote 중 하나를 적어요.")) +
+      "</div>" +
+      '<button class="primary" data-act="welcomeDone">좋아요, 시작할게요</button>';
+  }
+
+  // ───────── 화면: 오늘 (3단계에서 완성) ─────────
+  function renderHome() {
+    var v = S.view, r = v.race, ex = v.exam;
+    return (
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">' +
+      '<div style="display:flex;flex-direction:column;gap:4px;min-width:0">' +
+      '<span style="font-size:13px;color:var(--sub)">' + esc(v.todayLabel) + "</span>" +
+      '<span style="font-size:15px;font-weight:600;line-height:1.4;color:#E6E9EC">“' + esc(v.quote) + "”</span></div>" +
+      '<button class="iconbtn" data-act="tab" data-tab="settings" aria-label="설정">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/>' +
+      '<path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>' +
+      '<div style="background:#1B2416;border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;gap:4px">' +
+      '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:14px;color:#C9D6BE">' + ex.round + "차까지 남은 저녁</span>" +
+      '<span class="big num" style="color:var(--study)">' + ex.evenings + "번</span></div>" +
+      '<div style="display:flex;gap:14px;font-size:12px;color:var(--sub);flex-wrap:wrap">' +
+      '<span><span style="color:var(--study)">●</span> 1차 ' + fmtDDay(v.dday1) + " · " + esc(v.exam1Label) + "</span>" +
+      '<span><span style="color:var(--exam2)">●</span> 2차 ' + fmtDDay(v.dday2) + " · " + esc(v.exam2Label) + "</span></div></div>" +
+      '<div class="card" style="border-radius:20px;padding:14px 16px;gap:6px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">합격 레이스</span>' +
+      '<span style="font-size:12px;font-weight:600;color:' + r.color + '">' + esc(r.text) + "</span></div>" +
+      raceSvg(r) +
+      '<span style="font-size:12px;color:var(--sub)">누적 ' + r.doneH + "시간 (복습 포함) · 1차 목표 " + r.target1 + "시간 중 " + r.pct1 + "%</span></div>" +
+      renderPlanCard() +
+      (v.memo && v.memo.count > 0
+        ? '<button data-act="rvStart" data-back="home" style="display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid #5A4A1E;background:#1E1A0E;color:var(--memo);font-size:14px;font-weight:600">' +
+          "<span>오늘 볼 암기 카드 " + v.memo.count + "장</span><span>복습하기 ›</span></button>"
+        : "") +
+      renderStartButtons()
+    );
+  }
+
+  function bar(value, goal, color) {
+    var pct = goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0;
+    return '<div class="bar"><div style="width:' + pct + "%;background:" + color + '"></div></div>';
+  }
+
+  function renderPlanCard() {
+    var v = S.view, s = S.data.settings, w = v.week;
+    var fp = v.freePick;
+    var planParts = v.todayPlan.subjects.map(subjectName).concat(fp.picks.map(subjectName));
+    if (v.todayPlan.weeklyReview) planParts.push("이번 주 복습");
+    if (fp.count > fp.picks.length) planParts.push(fp.picks.length ? fp.count - fp.picks.length + "과목 더" : "이번 주 과목 중 " + fp.count + "과목");
+    var planLabel = planParts.length ? planParts.join(" + ") : "자유롭게 한 과목";
+    var pickHtml = "";
+    if (fp.count > 0) {
+      pickHtml = '<div style="display:flex;flex-direction:column;gap:6px;background:var(--inner);border-radius:12px;padding:10px">' +
+        '<span style="font-size:12px;color:var(--sub)">오늘 할 과목 ' + fp.count + "개 고르기 · 이번 주 공부한 과목 중</span>" +
+        '<div class="chips">' + fp.candidates.map(function (id) {
+          var on = fp.picks.indexOf(id) >= 0;
+          return '<button class="chip" data-act="pick" data-id="' + id + '" aria-pressed="' + on + '" style="height:32px;' +
+            (on ? "background:var(--study);border-color:var(--study);color:var(--bg)" : "") + '">' + esc(subjectName(id)) + "</button>";
+        }).join("") + "</div></div>";
+    }
+    var reviewLabel = v.review.names.length ? "어제 " + v.review.names.join("·") : "어제 공부한 과목";
+    var weekText = w.met
+      ? w.doneH + " / " + w.goalH + "시간 · 이번 주 목표 달성!"
+      : w.doneH + " / " + w.goalH + "시간 · 남은 날 하루 " + w.perDay + "분";
+    return (
+      '<div class="card" style="border-radius:20px;padding:14px 16px;gap:10px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+      '<span style="font-size:15px;font-weight:600">' + esc(v.dayName) + " 계획</span>" +
+      '<button data-act="weekplan" data-back="home" style="border:0;background:transparent;font-size:12px;color:var(--sub);min-height:32px;padding:0">주간 계획 보기 ›</button></div>' +
+      pickHtml +
+      '<div style="display:flex;flex-direction:column;gap:6px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:14px;gap:8px">' +
+      '<span><span style="color:var(--study);font-weight:600">공부</span> · ' + esc(planLabel) + "</span>" +
+      '<span class="num" style="color:var(--sub);flex-shrink:0">' + v.todayStudy + " / " + s.dayMinGoal + "분</span></div>" +
+      bar(v.todayStudy, s.dayMinGoal, "var(--study)") + "</div>" +
+      '<div style="display:flex;flex-direction:column;gap:6px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:14px;gap:8px">' +
+      '<span><span style="color:var(--review);font-weight:600">복습</span> · ' + esc(reviewLabel) + "</span>" +
+      '<span class="num" style="color:var(--sub);flex-shrink:0">' + v.todayReview + " / " + s.reviewMinGoal + "분</span></div>" +
+      bar(v.todayReview, s.reviewMinGoal, "var(--review)") +
+      (v.review.note ? '<span style="font-size:12px;color:#C9B8E8;white-space:pre-wrap">어제 일지에 적은 것: ' + esc(v.review.note) + "</span>" : "") +
+      "</div>" +
+      '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub);border-top:1px solid var(--inner);padding-top:8px">' +
+      '<span style="white-space:nowrap">주간 목표' + (v.streak > 0 ? ' · <span style="color:var(--warn2)">' + v.streak + "일 연속</span>" : "") + "</span>" +
+      '<span class="num" style="color:' + (w.met ? "var(--study)" : "var(--exam2)") + '">' + weekText + "</span></div>" +
+      "</div>"
+    );
+  }
+
+  function renderStartButtons() {
+    var t = S.data.ui.activeTimer, rest = S.data.ui.rest;
+    var main;
+    if (rest) {
+      main = '<button class="primary" data-act="goTimer" style="background:#7CC0FF">휴식 중 · <span id="home-clock" class="num">' +
+        mmss(Math.ceil(restRemaining(rest) / 1000) * 1000) + "</span>" + (rest.nextName ? " · 다음 " + esc(rest.nextName) : "") + "</button>";
+    } else if (t) {
+      main = '<button class="primary" data-act="goTimer" style="background:' + (t.kind === "review" ? "var(--review)" : "var(--study)") + '">' +
+        esc(subjectName(t.subjectId)) + " " + (t.kind === "review" ? "복습" : "공부") + ' 중 · <span id="home-clock" class="num">' + clockText(t) + "</span></button>";
+    } else {
+      var label = S.view.focus.length ? S.view.focus.map(subjectName).join(" + ") : "공부";
+      main = '<button class="primary" data-act="goTimer">' + esc(label) + " 시작하기</button>";
+    }
+    var pp = S.view.postponed;
+    var sub = pp
+      ? '<span style="text-align:center;font-size:13px;color:var(--warn2);padding:12px 0">오늘은 미뤘어요' + (pp.reason ? " · " + esc(pp.reason) : "") + " · 그래도 10분은 언제든 환영!</span>"
+      : '<button class="ghostbtn" data-act="postpone">오늘 미루기</button>';
+    return '<div style="margin-top:6px;display:flex;flex-direction:column;gap:2px">' + main + sub + "</div>";
+  }
+
+  function subjectName(id) {
+    var list = (S.data && S.data.subjects) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].short;
+    return id || "";
+  }
+
+  // ───────── 타이머 계산 (lib/timer.js와 같은 규칙) ─────────
+  function nowMs() {
+    return Date.now() + S.offset;
+  }
+  function pad(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+  function elapsed(t) {
+    var until = t.pausedAt != null ? t.pausedAt : nowMs();
+    return Math.max(0, until - t.startedAt - (t.pausedTotalMs || 0));
+  }
+  function remaining(t) {
+    return t.durationMin ? Math.max(0, t.durationMin * 60000 - elapsed(t)) : null;
+  }
+  function mmss(ms) {
+    var sec = Math.floor(ms / 1000);
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(sec % 60);
+  }
+  function clockText(t) {
+    var rem = remaining(t);
+    return rem == null ? mmss(elapsed(t)) : mmss(Math.ceil(rem / 1000) * 1000);
+  }
+  function hhmm(ms) {
+    var d = new Date(ms);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  var RING_C = 2 * Math.PI * 116;
+
+  // ───────── 화면: 타이머 ─────────
+  // 받침에 맞는 조사 (lib/timer.js withRo와 같은 규칙)
+  function withRo(name) {
+    var s = String(name || ""), c = s.charCodeAt(s.length - 1);
+    if (c >= 0xac00 && c <= 0xd7a3) {
+      var j = (c - 0xac00) % 28;
+      return s + (j === 0 || j === 8 ? "로" : "으로");
+    }
+    return s + "(으)로";
+  }
+  function clampNum(v, lo, hi, d) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || v === "" || v == null) return d;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  /** 타이머 준비 폼: { kind, mode, items:[{subjectId, minutes}], breakMin, blockMin } */
+  function ensureTimerForm(kind) {
+    var v = S.view, s = S.data.settings;
+    if (S.tf && !kind) return S.tf;
+    var k = kind || "study";
+    var goal = k === "review" ? s.reviewMinGoal : s.dayMinGoal;
+    var prefs = S.data.ui.timerPrefs || {};
+    var ids = k === "review" ? [v.timerDefaults.review] : v.focus.length ? v.focus.slice() : [v.timerDefaults.study];
+    S.tf = {
+      kind: k,
+      mode: (S.tf && S.tf.mode) || prefs.mode || "timer",
+      items: ids.filter(Boolean).map(function (id) { return { subjectId: id, minutes: goal }; }),
+      breakMin: prefs.breakMin != null ? prefs.breakMin : 10,
+      blockMin: prefs.blockMin || 50,
+    };
+    return S.tf;
+  }
+
+  function tfTotal(f) {
+    var sum = 0;
+    f.items.forEach(function (it) { sum += clampNum(it.minutes, 1, 600, 25); });
+    return sum + (f.items.length > 1 ? clampNum(f.breakMin, 0, 60, 10) * (f.items.length - 1) : 0);
+  }
+
+  function numInput(attr, val, w) {
+    return '<input class="field num" type="number" inputmode="numeric" ' + attr + ' value="' + esc(val) + '" style="width:' + (w || 64) + 'px;height:40px;text-align:center;font-size:16px">';
+  }
+
+  function queueLine() {
+    var q = S.data.ui.queue;
+    if (!q || q.items.length < 2) return "";
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px">' +
+      q.items.map(function (it, i) {
+        var st = i < q.index ? "color:var(--dim);text-decoration:line-through" : i === q.index ? "color:var(--text);font-weight:700" : "color:var(--sub)";
+        return '<span style="' + st + '">' + (i + 1) + ". " + esc(subjectName(it.subjectId)) + (q.mode === "timer" ? " " + it.minutes + "분" : "") + "</span>";
+      }).join('<span style="color:var(--dim)">→</span>') + "</div>";
+  }
+
+  function ringHtml(frac, label, clock, sub, color) {
+    return '<div class="ring"><svg width="212" height="212" viewBox="0 0 260 260" aria-hidden="true">' +
+      '<circle cx="130" cy="130" r="116" fill="none" stroke="#22262B" stroke-width="12"/>' +
+      '<circle id="ring" cx="130" cy="130" r="116" fill="none" stroke="' + color + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' +
+      (frac * RING_C).toFixed(1) + " " + RING_C.toFixed(1) + '" transform="rotate(-90 130 130)"/></svg>' +
+      '<div class="in"><span id="clock-label" style="font-size:12px;color:var(--sub)">' + label + "</span>" +
+      '<span id="clock" class="clock num">' + clock + "</span>" +
+      '<span style="font-size:13px;font-weight:600;color:' + color + '">' + sub + "</span></div></div>";
+  }
+
+  function stats3() {
+    var v = S.view;
+    return '<div class="card stat3" style="padding:10px 14px">' +
+      '<div><span class="k">오늘 공부</span><span class="v num" style="color:var(--study)">' + v.todayStudy + "분</span></div>" +
+      '<div><span class="k">오늘 복습</span><span class="v num" style="color:var(--review)">' + v.todayReview + "분</span></div>" +
+      '<div><span class="k">합계</span><span class="v num">' + (v.todayStudy + v.todayReview) + "분</span></div></div>";
+  }
+
+  function restRemaining(r) {
+    return Math.max(0, r.until - nowMs());
+  }
+
+  // 휴식 화면
+  function renderRest() {
+    var r = S.data.ui.rest, t = S.data.ui.activeTimer;
+    var rem = restRemaining(r);
+    var over = rem === 0;
+    S.restOverShown = over;
+    var h = '<div style="display:flex;flex-direction:column;gap:6px;text-align:center;padding-top:6px">' +
+      '<span style="font-size:22px;font-weight:700">' + (over ? "휴식 끝!" : "고생했어요! ☕") + "</span>" +
+      '<span style="font-size:14px;color:var(--sub);line-height:1.5">' +
+      (r.reason === "next"
+        ? over ? "이제 " + esc(withRo(r.nextName)) + " 넘어갈게요." : r.minutes + "분 휴식 후 " + esc(withRo(r.nextName)) + " 넘어갈게요."
+        : over ? "다시 공부하러 가요." : (t ? t.blockMin : "") + "분 공부했어요. " + r.minutes + "분 쉬었다 가요.") +
+      "</span></div>";
+    h += queueLine();
+    h += ringHtml(over ? 0 : rem / (r.minutes * 60000), over ? "끝" : "휴식", mmss(Math.ceil(rem / 1000) * 1000), "휴식", "#7CC0FF");
+    if (r.reason === "next") {
+      h += '<button class="primary" data-act="startNext">' + esc(r.nextName) + (over ? " 시작" : " 바로 시작") + "</button>" +
+        '<button class="ghostbtn" data-act="endQueue">오늘은 여기까지 · 일지 쓰기</button>';
+    } else {
+      h += '<button class="primary" data-act="endBreak">' + (over ? "다시 시작" : "휴식 끝내고 다시 시작") + "</button>";
+    }
+    return h + stats3();
+  }
+
+  function renderTimer() {
+    var ui = S.data.ui, t = ui.activeTimer;
+    if (ui.rest) return renderRest();
+    if (!t) return renderTimerSetup();
+    var accent = t.kind === "review" ? "var(--review)" : "var(--study)";
+    var h = "";
+    h += '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<span style="font-size:13px;color:var(--sub)">' + (t.durationMin ? "타이머" : "스톱워치" + (t.blockMin ? " · " + t.blockMin + "분마다 휴식" : "")) + "</span>" +
+      '<button data-act="maOpen" data-mode="one" data-sid="' + t.subjectId + '" data-back="timer" style="height:38px;padding:0 12px;border-radius:12px;border:1px solid #5A4A1E;background:transparent;color:var(--memo);font-size:13px;font-weight:600">+ 외울 것 메모</button></div>';
+    h += queueLine();
+
+    var rem = remaining(t);
+    var done = rem === 0;
+    var blockDue = !t.durationMin && t.blockMin && t.pausedAt == null && Math.floor(elapsed(t) / (t.blockMin * 60000)) > (t.blocksDone || 0);
+    S.doneShown = done;
+    S.blockShown = blockDue;
+    var label = t.pausedAt != null ? "일시정지" : done ? "다 했어요!" : rem == null ? "지난 시간" : "남은 시간";
+    var frac = rem == null ? 1 : rem / (t.durationMin * 60000);
+    h += ringHtml(frac, label, clockText(t), (t.kind === "review" ? "복습" : "공부") + " · " + esc(subjectName(t.subjectId)), t.kind === "review" ? "#C8A6FF" : "#A6E35A");
+    var endText = rem == null ? (t.blockMin ? t.blockMin + "분 채우면 쉬라고 알려줘요 · 끝내면 그대로 기록돼요" : "시간 제한 없이 재요 · 끝내면 그대로 기록돼요")
+      : done ? "" : t.pausedAt != null ? "목표 " + t.durationMin + "분 · 멈춘 동안은 시간이 안 가요"
+      : "목표 " + t.durationMin + "분 · " + hhmm(nowMs() + rem) + "에 끝나요";
+    if (endText) h += '<span id="end-text" style="font-size:12px;color:var(--sub);text-align:center">' + esc(endText) + "</span>";
+
+    if (done || blockDue) {
+      var msg = done
+        ? t.nextName
+          ? (t.breakMin ? t.breakMin + "분 휴식 후 " : "이제 ") + esc(withRo(t.nextName)) + " 넘어갈게요."
+          : "목표 " + t.durationMin + "분 완료! 일지를 쓰고 마무리해요."
+        : t.blockMin + "분 공부했어요. " + (t.breakMin || 10) + "분 쉬었다 가요.";
+      h += '<div style="background:#1B2416;border:1px solid #3A5A22;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px;text-align:center">' +
+        '<span style="font-size:20px;font-weight:700;color:var(--study)">고생했어요! 🎉</span>' +
+        '<span style="font-size:15px;line-height:1.5">' + msg + "</span></div>";
+      if (done && t.nextName) {
+        h += '<button class="primary" data-act="finish" style="background:' + accent + '">' + (t.breakMin ? t.breakMin + "분 휴식 시작" : esc(t.nextName) + " 시작") + "</button>" +
+          '<button class="ghostbtn" data-act="finishStop">오늘은 여기까지 · 일지 쓰기</button>';
+      } else if (done) {
+        h += '<button class="primary" data-act="finish" style="background:' + accent + '">끝내고 일지 쓰기</button>';
+      } else {
+        h += '<button class="primary" data-act="takeBreak" style="background:#7CC0FF">' + (t.breakMin || 10) + "분 휴식 시작</button>" +
+          '<button class="ghostbtn" data-act="skipBlock">조금 더 할래요</button>';
+      }
+      return h + stats3();
+    }
+
+    var nextBtn = !t.durationMin && t.nextName;
+    h += '<div class="two">' +
+      (t.pausedAt != null
+        ? '<button data-act="resume" style="border:1px solid var(--line);background:var(--card);color:var(--text)">다시 시작</button>'
+        : '<button data-act="pause" style="border:1px solid var(--line);background:var(--card);color:var(--text)">일시정지</button>') +
+      (nextBtn
+        ? '<button data-act="finish" style="background:' + accent + ';color:var(--bg)">' + "다음: " + esc(withRo(t.nextName)) + " 넘어가기</button>"
+        : '<button data-act="finish" data-early="1" style="background:' + accent + ';color:var(--bg)">' + (t.nextName ? "이 과목 끝내기" : "끝내고 일지 쓰기") + "</button>") +
+      "</div>";
+    if (t.nextName) h += '<button class="ghostbtn" data-act="finishStop" style="height:36px;font-size:12px">오늘은 여기까지 · 일지 쓰기</button>';
+    h += '<button class="ghostbtn" data-act="cancelTimer" style="height:36px;font-size:12px">기록하지 않고 취소</button>';
+    return h + stats3();
+  }
+
+  function renderTimerSetup() {
+    var f = ensureTimerForm();
+    var accent = f.kind === "review" ? "var(--review)" : "var(--study)";
+    var h = "";
+    h += '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div class="seg">' +
+      '<button data-act="tfKind" data-kind="study" style="' + (f.kind === "study" ? "background:var(--study);color:var(--bg)" : "") + '">공부</button>' +
+      '<button data-act="tfKind" data-kind="review" style="' + (f.kind === "review" ? "background:var(--review);color:var(--bg)" : "") + '">복습</button></div>' +
+      '<button data-act="maOpen" data-mode="one" data-sid="' + ((f.items[0] || {}).subjectId || "") + '" data-back="timer" style="height:38px;padding:0 12px;border-radius:12px;border:1px solid #5A4A1E;background:transparent;color:var(--memo);font-size:13px;font-weight:600">+ 외울 것 메모</button></div>';
+
+    h += '<div class="seg" style="display:grid;grid-template-columns:1fr 1fr">' +
+      '<button data-act="tfMode" data-mode="timer" style="' + (f.mode === "timer" ? "background:var(--text);color:var(--bg)" : "") + '">⏱ 타이머</button>' +
+      '<button data-act="tfMode" data-mode="stopwatch" style="' + (f.mode === "stopwatch" ? "background:var(--text);color:var(--bg)" : "") + '">⏲ 스톱워치</button></div>';
+
+    var order = f.items.map(function (it) { return it.subjectId; });
+    h += '<div style="display:flex;flex-direction:column;gap:6px"><span class="sec" style="margin:0">과목 · 누른 순서대로 이어서 공부해요</span>' +
+      '<div class="chips">' + S.data.subjects.map(function (s) {
+        var n = order.indexOf(s.id);
+        var on = n >= 0;
+        return '<button class="chip" data-act="tfSubject" data-id="' + s.id + '" aria-pressed="' + on + '" style="' +
+          (on ? "background:" + accent + ";border-color:" + accent + ";color:var(--bg)" : "") + '">' + (on && f.items.length > 1 ? n + 1 + ". " : "") + esc(s.short) + "</button>";
+      }).join("") + "</div></div>";
+
+    if (!f.items.length) {
+      h += '<div class="placeholder">공부할 과목을 하나 이상 골라 주세요.</div>';
+      return h + stats3();
+    }
+
+    if (f.mode === "timer") {
+      h += '<div class="card" style="padding:6px 14px">' + f.items.map(function (it, i) {
+        return '<div style="display:flex;align-items:center;gap:8px;min-height:52px;' + (i ? "border-top:1px solid var(--inner)" : "") + '">' +
+          '<span style="flex:1;font-size:15px;font-weight:600">' + (f.items.length > 1 ? '<span style="color:var(--sub)">' + (i + 1) + ".</span> " : "") + esc(subjectName(it.subjectId)) + "</span>" +
+          '<button style="width:38px;height:40px;border:0;border-radius:10px;background:var(--inner);color:var(--text);font-size:18px;font-weight:600" data-act="tfMin" data-i="' + i + '" data-d="-5" aria-label="5분 줄이기">−</button>' +
+          numInput('data-tf-min="' + i + '" min="1" max="600" aria-label="' + esc(subjectName(it.subjectId)) + ' 공부 시간(분)"', it.minutes) +
+          '<button style="width:38px;height:40px;border:0;border-radius:10px;background:var(--inner);color:var(--text);font-size:18px;font-weight:600" data-act="tfMin" data-i="' + i + '" data-d="5" aria-label="5분 늘리기">+</button>' +
+          '<span style="font-size:13px;color:var(--sub)">분</span></div>';
+      }).join("") + "</div>";
+      if (f.items.length > 1) {
+        h += '<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)">과목 사이 휴식' +
+          numInput('data-tf="breakMin" min="0" max="60" aria-label="휴식 시간(분)"', f.breakMin) + "분</label>";
+      }
+      var total = tfTotal(f);
+      h += '<span id="end-text" style="font-size:12px;color:var(--sub);text-align:center">' +
+        (f.items.length > 1 ? "휴식 포함 총 " + total + "분 · " : "") + "지금 시작하면 " + hhmm(nowMs() + total * 60000) + "에 끝나요</span>";
+    } else {
+      h += '<div class="card" style="padding:14px;gap:10px">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px">공부 ' +
+        numInput('data-tf="blockMin" min="5" max="600" aria-label="공부 시간(분)"', f.blockMin) + "분 하고 휴식 " +
+        numInput('data-tf="breakMin" min="1" max="60" aria-label="휴식 시간(분)"', f.breakMin) + "분</div>" +
+        '<span style="font-size:12px;color:var(--sub);line-height:1.5">시간 제한 없이 재다가 ' + esc(f.blockMin) + "분마다 쉬라고 알려줘요." +
+        (f.items.length > 1 ? " 한 과목이 끝나면 ‘다음 과목으로 넘어가기’를 눌러요." : "") + "</span></div>";
+    }
+
+    var firstName = subjectName(f.items[0].subjectId);
+    h += '<button class="primary" data-act="start" style="background:' + accent + '">' +
+      (f.items.length > 1 ? esc(firstName) + "부터 시작" : (f.kind === "review" ? "복습" : "공부") + " 시작") + "</button>";
+    return h + stats3();
+  }
+
+  // 웹앱은 예약 알림이 없으니, 화면이 켜져 있을 때 끝나면 소리·진동으로 알려준다
+  var audioCtx = null;
+  document.addEventListener("click", function () {
+    if (!WEB || audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC(); // 첫 터치 때 만들어 둬야 아이폰에서 소리가 난다
+      if (audioCtx && audioCtx.resume) audioCtx.resume();
+    } catch (e) {}
+  }, true);
+  function chime() {
+    if (!WEB) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      if (!audioCtx) return;
+      [0, 0.35, 0.7].forEach(function (t, k) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = k === 2 ? 1046 : 784;
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t + 0.3);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + t);
+        o.stop(audioCtx.currentTime + t + 0.32);
+      });
+    } catch (e) {}
+  }
+
+  // 1초마다 숫자만 바꾼다 (전체를 다시 그리지 않음)
+  setInterval(function () {
+    var ui = S.data && S.data.ui;
+    if (!ui) return;
+    if (WEB) {
+      // 끝난 순간 한 번만 울림 (화면 어디에 있든)
+      var key = null, at = ui.activeTimer;
+      if (ui.rest && restRemaining(ui.rest) === 0) key = "rest" + ui.rest.until;
+      else if (at && remaining(at) === 0) key = "end" + at.startedAt;
+      else if (at && !at.durationMin && at.blockMin && at.pausedAt == null && Math.floor(elapsed(at) / (at.blockMin * 60000)) > (at.blocksDone || 0)) key = "blk" + at.startedAt + "-" + at.blocksDone;
+      if (key && S.chimed !== key) {
+        S.chimed = key;
+        chime();
+      }
+    }
+    if (ui.rest) {
+      var rr = restRemaining(ui.rest);
+      var hc = document.getElementById("home-clock");
+      if (hc) hc.textContent = mmss(Math.ceil(rr / 1000) * 1000);
+      if (S.tab !== "timer") return;
+      if (rr === 0 && !S.restOverShown) return render();
+      var cr = document.getElementById("clock");
+      if (cr) cr.textContent = mmss(Math.ceil(rr / 1000) * 1000);
+      var rg = document.getElementById("ring");
+      if (rg) rg.setAttribute("stroke-dasharray", ((rr / (ui.rest.minutes * 60000)) * RING_C).toFixed(1) + " " + RING_C.toFixed(1));
+      return;
+    }
+    var t = ui.activeTimer;
+    if (!t) return;
+    var c = document.getElementById(S.tab === "timer" ? "clock" : "home-clock");
+    if (c) c.textContent = clockText(t);
+    if (S.tab !== "timer") return;
+    var rem = remaining(t);
+    if (rem === 0 && !S.doneShown) return render(); // 막 끝남 → 완료 화면으로
+    if (!t.durationMin && t.blockMin && t.pausedAt == null && !S.blockShown && Math.floor(elapsed(t) / (t.blockMin * 60000)) > (t.blocksDone || 0)) return render();
+    var ring = document.getElementById("ring");
+    if (ring && rem != null) ring.setAttribute("stroke-dasharray", ((rem / (t.durationMin * 60000)) * RING_C).toFixed(1) + " " + RING_C.toFixed(1));
+    var et = document.getElementById("end-text");
+    if (et && rem != null && t.pausedAt == null && rem > 0) et.textContent = "목표 " + t.durationMin + "분 · " + hhmm(nowMs() + rem) + "에 끝나요";
+  }, 1000);
+
+  // ───────── 화면: 공부 일지 ─────────
+  function ensureJournalForm() {
+    if (S.jf) return S.jf;
+    var j = S.view.journal;
+    S.jf = { did: j ? j.did : "", reviewTomorrow: j ? j.reviewTomorrow : "", focus: j ? j.focus : null };
+    return S.jf;
+  }
+
+  function renderJournal() {
+    var v = S.view, f = ensureJournalForm(), s = S.data.settings;
+    var total = v.todayStudy + v.todayReview;
+    var met = v.todayStudy >= s.dayMinGoal;
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<button class="iconbtn" data-act="tab" data-tab="home" aria-label="뒤로">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<span style="font-size:13px;color:var(--sub)">' + esc(v.todayLabel) + "</span></div>";
+    h += '<div style="display:flex;flex-direction:column;gap:4px">' +
+      '<span style="font-size:24px;font-weight:700">' + (total > 0 ? "오늘 공부 끝!" : "오늘의 공부 일지") + "</span>" +
+      '<span style="font-size:14px;color:var(--sub)">' +
+      (total > 0 ? "레이스에서 " + total + "분만큼 앞으로 나갔어요." : "아직 기록이 없어요. 그래도 생각난 걸 적어 둘 수 있어요.") + "</span></div>";
+    h += '<div class="card" style="border-radius:18px;padding:14px 16px;gap:10px"><div class="stat3">' +
+      '<div><span class="k">공부</span><span class="v num" style="color:var(--study);font-size:18px">' + v.todayStudy + "분</span></div>" +
+      '<div><span class="k">복습</span><span class="v num" style="color:var(--review);font-size:18px">' + v.todayReview + "분</span></div>" +
+      '<div><span class="k">최소 목표</span><span class="v" style="font-size:18px;color:' + (met ? "var(--study)" : "var(--warn2)") + '">' +
+      (met ? "달성" : s.dayMinGoal - v.todayStudy + "분 남음") + "</span></div></div>" +
+      (v.summary.length
+        ? '<div class="chips">' + v.summary.map(function (r) {
+            var rv = r.kind === "review";
+            return '<span class="tag" style="background:' + (rv ? "#221B2E" : "#1B2416") + ";color:" + (rv ? "var(--review)" : "var(--study)") + '">' +
+              esc(r.name) + (rv ? " 복습 " : " ") + r.minutes + "분</span>";
+          }).join("") + "</div>"
+        : "") +
+      "</div>";
+    h += '<label style="font-size:15px;font-weight:600" for="j-did">오늘 공부한 내용</label>' +
+      '<textarea id="j-did" class="note" rows="4" data-jf="did" placeholder="예) 민법 총칙 – 의사표시, 대리 강의 2개 듣고 기출 20문제">' + esc(f.did) + "</textarea>" +
+      '<label style="font-size:15px;font-weight:600;margin-top:4px" for="j-next">헷갈린 것 · 내일 복습할 것</label>' +
+      '<textarea id="j-next" class="note" rows="3" data-jf="reviewTomorrow" style="border-color:#3A2F4A" placeholder="예) 무권대리 추인 효과 다시 보기">' + esc(f.reviewTomorrow) + "</textarea>" +
+      '<span style="font-size:12px;color:var(--review)">여기 쓴 내용은 내일 홈 화면의 복습 칸에 떠요</span>';
+    h += '<span style="font-size:15px;font-weight:600;margin-top:4px">오늘 집중도</span>' +
+      '<div class="presets">' + [1, 2, 3, 4, 5].map(function (n) {
+        var on = f.focus === n;
+        return '<button data-act="focus" data-n="' + n + '" aria-pressed="' + on + '" style="font-size:15px;' +
+          (on ? "background:var(--study);color:var(--bg);border-color:var(--study)" : "") + '">' + n + "</button>";
+      }).join("") + "</div>";
+    h += '<button class="primary" data-act="saveJournal" style="margin-top:8px">저장하고 마치기</button>';
+    return h;
+  }
+
+  function backHeader(title, back) {
+    return '<div style="display:flex;align-items:center;gap:8px">' +
+      '<button class="iconbtn" data-act="tab" data-tab="' + back + '" aria-label="뒤로">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<span style="font-size:20px;font-weight:700">' + title + "</span></div>";
+  }
+
+  // ───────── 화면: 과목 관리 ─────────
+  function renderSubjects() {
+    if (!S.sj) S.sj = S.data.subjects.map(function (s) { return { id: s.id, short: s.short, round: s.round }; });
+    var h = backHeader("공부할 과목", "settings") +
+      '<span style="font-size:13px;color:var(--sub);line-height:1.5">이름을 눌러 바로 고치고, 1차·2차를 고를 수 있어요. 다 고치면 맨 아래 [저장]을 눌러 주세요.</span>';
+    h += '<div class="card" style="padding:6px 14px">' + S.sj.map(function (s, i) {
+      var n = s.id ? S.data.cards.filter(function (c) { return c.subjectId === s.id; }).length : 0;
+      return '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 0;' + (i ? "border-top:1px solid var(--inner)" : "") + '">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+        '<input data-sj="' + i + '" type="text" maxlength="20" placeholder="과목 이름 · 예) 민법" aria-label="' + (i + 1) + '번째 과목 이름" value="' + esc(s.short) + '" style="flex:1;min-width:0;height:44px;background:var(--inner);border:0;border-radius:10px;color:var(--text);padding:0 12px;font-size:15px">' +
+        '<div class="seg" style="flex-shrink:0">' + [1, 2].map(function (r) {
+          return '<button data-act="sjRound" data-i="' + i + '" data-r="' + r + '" style="height:40px;padding:0 12px;font-size:13px;' +
+            (s.round === r ? (r === 1 ? "background:var(--study)" : "background:var(--exam2)") + ";color:var(--bg)" : "") + '">' + r + "차</button>";
+        }).join("") + "</div>" +
+        '<button data-act="sjDel" data-i="' + i + '" aria-label="' + esc(s.short || "새 과목") + ' 지우기" style="flex-shrink:0;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-size:14px">✕</button></div>' +
+        (s.armed ? '<span style="font-size:12px;color:var(--warn)">한 번 더 ✕를 누르면 빠져요' + (n ? " · 이 과목 암기 카드 " + n + "장도 함께 지워져요" : "") + " (공부 시간 기록은 남아요)</span>" : "") +
+        "</div>";
+    }).join("") + "</div>";
+    h += '<button data-act="sjAdd" style="height:46px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--study);font-size:14px;font-weight:600">+ 과목 추가</button>' +
+      '<button class="primary" data-act="sjSave">저장</button>';
+    return h;
+  }
+
+  // ───────── 화면: 요일별 계획 ─────────
+  var DAY_SHORT = ["월", "화", "수", "목", "금", "토", "일"];
+  function wpSummary(p) {
+    var parts = [];
+    if (p.weeklyReview) parts.push("이번 주 복습");
+    if (p.subjects.length) parts.push(p.subjects.map(subjectName).join(" · "));
+    if (p.freePick) parts.push("이번 주 공부한 과목 중 " + p.freePick + "과목 선택");
+    return parts.length ? parts.join(" + ") : "쉬는 날";
+  }
+
+  function renderWeekPlan() {
+    if (!S.wp) S.wp = JSON.parse(JSON.stringify(S.data.weekPlan));
+    var today = S.view.todayIndex;
+    var h = backHeader("요일별 공부 계획", S.wpBack || "settings") +
+      '<span style="font-size:13px;color:var(--sub);line-height:1.5">요일마다 공부할 과목을 고르세요. 주말처럼 그날 정할 땐 ‘그날 고를 과목 수’를 정하면, 이번 주에 공부한 과목 중에서 고르게 해줘요.</span>';
+    h += S.wp.map(function (p, i) {
+      var isToday = i === today;
+      var chips = S.data.subjects.map(function (s) {
+        var on = p.subjects.indexOf(s.id) >= 0;
+        return '<button class="chip" data-act="wpSub" data-i="' + i + '" data-id="' + s.id + '" aria-pressed="' + on + '" style="' +
+          (on ? "background:var(--study);border-color:var(--study);color:var(--bg)" : "background:var(--inner)") + '">' + esc(s.short) + "</button>";
+      }).join("") +
+        '<button class="chip" data-act="wpReview" data-i="' + i + '" aria-pressed="' + p.weeklyReview + '" style="' +
+        (p.weeklyReview ? "background:var(--review);border-color:var(--review);color:var(--bg)" : "background:var(--inner)") + '">이번 주 복습</button>';
+      return '<div class="card" style="border-radius:18px;padding:14px;gap:10px;border:1px solid ' + (isToday ? "#4E7D2E" : "transparent") + '">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+        '<span style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;' +
+        (isToday ? "background:var(--study);color:var(--bg)" : "background:var(--inner)") + '">' + DAY_SHORT[i] + "</span>" +
+        '<span style="flex:1;font-size:14px;font-weight:600;line-height:1.35">' + esc(wpSummary(p)) + "</span></div>" +
+        '<div class="chips">' + chips + "</div>" +
+        '<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;color:var(--sub)">그날 고를 과목 수</span>' +
+        '<div class="step"><button data-act="wpFree" data-i="' + i + '" data-d="-1" aria-label="' + DAY_SHORT[i] + '요일 과목 수 줄이기">−</button>' +
+        '<span class="v num" style="width:52px;font-size:14px">' + (p.freePick ? p.freePick + "과목" : "없음") + "</span>" +
+        '<button data-act="wpFree" data-i="' + i + '" data-d="1" aria-label="' + DAY_SHORT[i] + '요일 과목 수 늘리기">+</button></div></div></div>';
+    }).join("");
+    h += '<div style="background:#221B2E;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">' +
+      '<span style="font-size:13px;font-weight:600;color:var(--review)">매일 복습은 자동으로 붙어요</span>' +
+      '<span style="font-size:12px;color:#D9CCEE;line-height:1.5">어제 공부한 과목과 일지에 적은 ‘내일 복습할 것’이 오늘 복습 칸에 떠요. 복습 목표 시간은 설정에서 바꿔요.</span></div>' +
+      '<button class="primary" data-act="wpSave" style="height:54px;font-size:16px">저장</button>';
+    return h;
+  }
+
+  // ───────── 화면: 미루기 ─────────
+  function renderPostpone() {
+    var s = S.data.settings, v = S.view;
+    var phrases = s.postponePhrases.length ? s.postponePhrases : ["딱 10분만 하고 그다음에 결정해."];
+    if (!S.pp) S.pp = { i: Math.floor(Math.random() * phrases.length), reason: null };
+    var idx = S.pp.i % phrases.length;
+    var need = s.requireReasonToPostpone;
+    var canSkip = !need || !!S.pp.reason;
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<span style="font-size:13px;color:var(--sub)">미루기 문구 ' + (idx + 1) + " / " + phrases.length + "</span>" +
+      '<button class="iconbtn" data-act="tab" data-tab="home" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    h += '<button data-act="ppNext" style="text-align:left;background:#2A1C10;border:1px solid #5A3A18;border-radius:22px;padding:22px 20px;color:#FFE2C4;display:flex;flex-direction:column;gap:10px">' +
+      '<span style="font-size:24px;font-weight:700;line-height:1.4">' + esc(phrases[idx]) + "</span>" +
+      '<span style="font-size:12px;color:var(--warn2)">미루기를 누를 때마다 설정에 적어둔 문구 중 하나가 떠요 · 탭하면 다음 문구</span></button>';
+    h += '<div class="card" style="border-radius:18px;padding:16px;gap:12px"><span style="font-size:13px;font-weight:600;color:var(--warn2)">오늘을 미루면</span>' +
+      v.postponeImpact.map(function (r) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+          '<span style="font-size:14px;color:#D5DADF;flex-shrink:0;max-width:45%">' + esc(r.label) + "</span>" +
+          '<span style="font-size:14px;font-weight:600;text-align:right">' + esc(r.before) + ' → <span style="color:' + (r.bad ? "var(--warn)" : "var(--sub)") + '">' + esc(r.after) + "</span></span></div>";
+      }).join("") + "</div>";
+    h += '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;color:var(--sub)">' +
+      (need ? "미루는 이유를 골라야 넘어갈 수 있어요" : "미루는 이유 (선택)") + "</span>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' + v.postponeReasons.map(function (r) {
+        var on = S.pp.reason === r;
+        return '<button data-act="ppReason" data-r="' + esc(r) + '" style="height:40px;padding:0 14px;border-radius:20px;font-size:14px;border:1px solid ' +
+          (on ? "var(--warn);background:#3A2A18;color:var(--warn2)" : "var(--line);background:var(--card);color:#D5DADF") + '">' + esc(r) + "</button>";
+      }).join("") + "</div>" +
+      (S.pp.reason === "그냥 쉬고 싶음" ? '<span style="font-size:13px;color:var(--warn2)">솔직해서 좋아요. 그래도 딱 10분만 해볼까요?</span>' : "") + "</div>";
+    h += '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">' +
+      '<button class="primary" data-act="ppTen" style="font-size:17px">그럼 10분만 할게요</button>' +
+      '<button data-act="ppSkip" ' + (canSkip ? "" : "disabled ") + 'style="height:46px;border-radius:14px;border:0;background:transparent;font-size:14px;color:' +
+      (canSkip ? "var(--sub)" : "#5A6169") + '">그래도 미루기</button></div>';
+    return h;
+  }
+
+  // ───────── 화면: 암기 노트 ─────────
+  function cardById(id) {
+    var cs = S.data.cards;
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
+    return null;
+  }
+  function cardRow(c) {
+    var firstLine = String(c.a).split("\n")[0];
+    return '<div style="display:flex;align-items:center;border-top:1px solid #1F2328">' +
+      '<button data-act="cardEdit" data-id="' + c.id + '" style="flex:1;min-width:0;min-height:52px;padding:8px 12px;border:0;background:transparent;color:var(--text);display:flex;flex-direction:column;gap:2px;text-align:left">' +
+      '<span style="font-size:14px;font-weight:600">' + (c.star ? '<span style="color:var(--memo)">★ </span>' : "") + esc(c.q) + "</span>" +
+      '<span style="font-size:12px;color:#E3D3B0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">' + esc(firstLine) + "</span></button>" +
+      '<button data-act="cardDel" data-id="' + c.id + '" aria-label="카드 지우기" style="flex-shrink:0;min-width:44px;height:44px;margin-right:6px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-size:13px">✕</button></div>';
+  }
+  function memoResultsHtml() {
+    var q = (S.memo.search || "").trim().toLowerCase();
+    if (!q) return "";
+    var words = q.split(/\s+/);
+    var hits = S.data.cards.filter(function (c) {
+      var hay = (c.q + "\n" + c.a + "\n" + (c.unit || "")).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+    return '<div class="card" style="overflow:hidden"><span class="hint" style="padding:10px 12px">검색 결과 ' + hits.length + "장</span>" +
+      hits.slice(0, 50).map(cardRow).join("") + "</div>";
+  }
+
+  function renderMemo() {
+    if (!S.memo) S.memo = { open: null, search: "" };
+    var m = S.view.memo;
+    var h = '<div style="display:flex;justify-content:space-between;align-items:baseline"><h1>암기 노트</h1>' +
+      '<span style="font-size:12px;color:var(--dim)">전체 ' + m.total + "장</span></div>";
+    h += '<label style="height:44px;border-radius:12px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 12px">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A929B" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+      '<input type="search" data-memo-search="1" aria-label="카드 검색" placeholder="키워드로 카드 찾기 · 예) 시효" value="' + esc(S.memo.search) +
+      '" style="flex:1;min-width:0;height:40px;border:0;background:transparent;color:var(--text);font-size:15px;outline:none"></label>' +
+      '<div id="memo-results">' + memoResultsHtml() + "</div>";
+    var seen = m.doneToday, all = m.count + m.doneToday;
+    h += '<div style="background:#1E1A0E;border:1px solid #4A3E18;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px">' +
+      '<span style="font-size:13px;font-weight:600;color:var(--memo)">오늘 볼 카드</span>' +
+      '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="num" style="font-size:36px;font-weight:700">' + m.count + "장</span>" +
+      '<span style="font-size:13px;color:#E3D3B0">복습할 때 된 카드 ' + m.review + " · 새 카드 " + m.fresh + "</span></div>" +
+      '<div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#2A2410"><div style="width:' + (all ? Math.round((seen / all) * 100) : 0) + '%;background:var(--memo)"></div></div>' +
+      (m.count
+        ? '<button data-act="rvStart" style="height:48px;border-radius:14px;border:0;background:var(--memo);color:#1A1208;font-size:16px;font-weight:700">' +
+          (seen ? "이어서 복습하기 (" + seen + " / " + all + ")" : "복습하기") + "</button>"
+        : '<span style="font-size:14px;color:#E3D3B0;text-align:center;padding:8px 0">' + (m.total ? "오늘 볼 카드를 다 봤어요! 🎉" : "아직 카드가 없어요. 외울 것을 한 장 추가해 보세요.") + "</span>") +
+      "</div>";
+    h += '<div class="two"><button data-act="maOpen" data-mode="one" style="height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:600">+ 한 장 추가</button>' +
+      '<button data-act="maOpen" data-mode="bulk" style="height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:600">여러 장 한 번에</button></div>';
+    var withCards = S.view.folders.filter(function (f) { return f.total > 0; });
+    if (withCards.length) {
+      h += '<span class="sec">과목 › 단원</span><div class="card" style="border-radius:18px;overflow:hidden">' +
+        withCards.map(function (f) {
+          var open = S.memo.open === f.subjectId;
+          var units = open
+            ? '<div style="display:flex;flex-direction:column;padding:0 0 8px 38px">' + f.units.map(function (u) {
+                return '<button data-act="unitOpen" data-sid="' + f.subjectId + '" data-unit="' + esc(u.name) + '" style="min-height:44px;padding:0 16px 0 0;display:flex;align-items:center;gap:8px;color:#D5DADF;border:0;border-top:1px solid #1F2328;background:transparent;text-align:left">' +
+                  '<span style="flex:1;font-size:14px">' + esc(u.name || "기타") + '</span><span style="font-size:12px;color:var(--dim)">' + u.total + "장</span>" +
+                  '<span style="font-size:12px;color:var(--memo);width:52px;text-align:right">' + (u.due ? "오늘 " + u.due : "") + "</span></button>";
+              }).join("") + "</div>"
+            : "";
+          return '<div style="display:flex;flex-direction:column;border-bottom:1px solid var(--inner)">' +
+            '<button data-act="memoFold" data-sid="' + f.subjectId + '" aria-expanded="' + open + '" style="min-height:58px;padding:8px 16px;border:0;background:transparent;color:var(--text);display:flex;align-items:center;gap:10px;text-align:left">' +
+            '<span style="font-size:14px;color:var(--dim);width:12px">' + (open ? "▾" : "▸") + "</span>" +
+            '<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">' + esc(f.name) + "</span>" +
+            '<span style="font-size:11px;color:var(--dim)">' + f.total + "장 · 외움 " + f.pct + "%</span></span>" +
+            '<span style="font-size:12px;color:var(--memo);font-weight:600">오늘 ' + f.due + "장</span></button>" + units + "</div>";
+        }).join("") + "</div>";
+    }
+    if (!WEB) h += '<div class="card" style="padding:12px 14px;flex-direction:row;align-items:center;gap:10px">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>' +
+      '<span style="flex:1;font-size:13px;color:#D5DADF;line-height:1.45">위젯에는 오늘 볼 카드 중 ★ 중요 카드가 먼저 떠요 (위젯 Parameter: memo)</span></div>';
+    return h;
+  }
+
+  function renderMemoUnit() {
+    var u = S.mu;
+    var list = S.data.cards.filter(function (c) { return c.subjectId === u.subjectId && (c.unit || "") === u.unit; });
+    var h = backHeader(esc(subjectName(u.subjectId)) + " › " + esc(u.unit || "기타"), "memo");
+    if (!list.length) return h + '<div class="placeholder">이 단원에 카드가 없어요.</div>';
+    h += '<span class="hint">카드를 누르면 고치고, ✕를 두 번 누르면 지워져요 · ' + list.length + "장</span>" +
+      '<div class="card" style="overflow:hidden">' + list.map(cardRow).join("") + "</div>" +
+      '<button class="primary" data-act="rvUnit" style="background:var(--memo);color:#1A1208;font-size:16px">이 단원 ' + list.length + "장 전부 복습</button>" +
+      '<button class="ghostbtn" data-act="unitDel" style="color:var(--warn)">이 단원 카드 ' + list.length + "장 모두 지우기</button>";
+    return h;
+  }
+
+  // ───────── 화면: 카드 추가 / 고치기 ─────────
+  function unitsOf(sid) {
+    var out = [];
+    S.data.cards.forEach(function (c) {
+      if (c.subjectId === sid && c.unit && out.indexOf(c.unit) < 0) out.push(c.unit);
+    });
+    return out;
+  }
+
+  function renderMemoAdd() {
+    var f = S.ma;
+    var edit = !!f.editId;
+    var h = backHeader(edit ? "카드 고치기" : "카드 추가", f.back || "memo");
+    if (!edit) {
+      h += '<div class="seg" style="display:grid;grid-template-columns:1fr 1fr">' +
+        '<button data-act="maMode" data-mode="one" style="' + (f.mode === "one" ? "background:var(--text);color:var(--bg)" : "") + '">한 장씩</button>' +
+        '<button data-act="maMode" data-mode="bulk" style="' + (f.mode === "bulk" ? "background:var(--text);color:var(--bg)" : "") + '">여러 장 한 번에</button></div>';
+    }
+    h += '<div style="display:flex;flex-direction:column;gap:8px"><span class="hint" style="font-size:12px;color:var(--sub)">넣을 곳 · 마지막에 고른 곳이 그대로 선택돼 있어요</span>' +
+      '<div style="display:flex;gap:8px">' +
+      '<select data-field="maSubject" class="field" style="flex:1;height:44px;font-size:15px">' +
+      S.data.subjects.map(function (s) {
+        return '<option value="' + s.id + '"' + (s.id === f.subjectId ? " selected" : "") + ">" + esc(s.short) + "</option>";
+      }).join("") + "</select>" +
+      '<input data-ma="unit" class="field" list="unit-list" placeholder="단원 (예: 총칙)" value="' + esc(f.unit) + '" style="flex:1;height:44px;font-size:15px;min-width:0">' +
+      '<datalist id="unit-list">' + unitsOf(f.subjectId).map(function (u) { return '<option value="' + esc(u) + '">'; }).join("") + "</datalist></div></div>";
+
+    if (f.mode === "one") {
+      h += '<label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600">외울 것 · 질문</span>' +
+        '<input data-ma="q" type="text" placeholder="예) 제한능력자 3가지" value="' + esc(f.q) + '" style="height:48px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:0 12px;font-size:15px"></label>' +
+        '<label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600">정답 · 내용 <span style="font-size:12px;color:var(--dim);font-weight:400">쓰는 만큼 칸이 늘어나요</span></span>' +
+        '<textarea data-ma="a" class="note autogrow" rows="5" placeholder="긴 조문, 표, 여러 줄 내용도 OK">' + esc(f.a) + "</textarea></label>" +
+        '<div style="display:flex;gap:8px"><button data-act="maStar" aria-pressed="' + !!f.star + '" style="height:48px;padding:0 14px;border-radius:12px;border:1px solid #4A3E18;font-size:14px;font-weight:600;' +
+        (f.star ? "background:var(--memo);color:#1A1208" : "background:transparent;color:var(--memo)") + '">★ 중요</button>' +
+        '<button data-act="maSave" style="flex:1;height:48px;border-radius:12px;border:0;background:var(--memo);color:#1A1208;font-size:15px;font-weight:700">' +
+        (edit ? "고친 내용 저장" : "저장하고 다음 장") + "</button></div>";
+      if (edit) {
+        var c = cardById(f.editId);
+        h += '<span class="hint">' + (c ? esc(c.reps ? c.reps + "번 복습 · 다음 복습 " + c.dueDate : "아직 복습 안 한 카드") : "") + "</span>" +
+          '<button class="ghostbtn" data-act="cardDelete" style="color:var(--warn)">이 카드 지우기</button>';
+      } else {
+        h += '<span style="font-size:12px;color:var(--dim);line-height:1.5">요령: 한 장에 한 가지만. 긴 조문은 핵심 키워드를 질문으로, 전문은 정답 칸에.' +
+          (f.count ? '<br><span style="color:var(--memo)">이번에 ' + f.count + "장 저장했어요</span>" : "") + "</span>";
+      }
+    } else {
+      if (!f.rows || !f.rows.length) f.rows = [{ q: "", a: "" }, { q: "", a: "" }, { q: "", a: "" }];
+      h += '<span style="font-size:13px;color:var(--sub);line-height:1.5">칸마다 질문과 정답을 적고 맨 아래 [저장]을 한 번만 누르면 돼요. 빈 칸은 저장되지 않아요.</span>';
+      h += f.rows.map(function (r, i) {
+        return '<div class="card" style="padding:12px 14px;gap:8px;border:1px solid #3A3218">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:700;color:var(--memo)">' + (i + 1) + "번째 카드</span>" +
+          (f.rows.length > 1 ? '<button data-act="maRowDel" data-i="' + i + '" aria-label="' + (i + 1) + '번째 카드 칸 빼기" style="border:0;background:transparent;color:var(--dim);font-size:13px;min-height:32px;min-width:44px">✕ 빼기</button>' : "") + "</div>" +
+          '<input data-ma-row="' + i + '" data-ma-f="q" type="text" placeholder="질문 · 예) 점유취득시효 기간" value="' + esc(r.q) + '" style="height:44px;background:var(--inner);border:0;border-radius:10px;color:var(--text);padding:0 12px;font-size:15px">' +
+          '<textarea data-ma-row="' + i + '" data-ma-f="a" class="note autogrow" rows="2" placeholder="정답 · 예) 20년" style="min-height:64px;background:var(--inner);border:0">' + esc(r.a) + "</textarea></div>";
+      }).join("");
+      var ready = f.rows.filter(function (r) { return r.q.trim() && r.a.trim(); }).length;
+      h += '<button data-act="maRowAdd" style="height:46px;border-radius:12px;border:1px dashed #5A4A1E;background:transparent;color:var(--memo);font-size:14px;font-weight:600">+ 카드 칸 하나 더</button>' +
+        '<button data-act="maRowsSave" id="rows-save" style="height:50px;border-radius:14px;border:0;background:var(--memo);color:#1A1208;font-size:16px;font-weight:700">' + (ready ? ready + "장 저장" : "저장") + "</button>";
+    }
+    var backName = f.back === "timer" ? "타이머로" : f.back === "memoUnit" ? "단원 목록으로" : "암기 노트로";
+    h += '<button class="ghostbtn" data-act="tab" data-tab="' + (f.back || "memo") + '" style="border:1px solid var(--line);border-radius:14px;height:46px;color:var(--text)">' + backName + " 돌아가기</button>";
+    return h;
+  }
+
+  function bulkPreviewHtml() {
+    var p = S.ma.preview;
+    if (!p || (!p.cards.length && !p.skipped)) return "";
+    return '<div class="card" style="padding:12px 14px;gap:8px">' +
+      '<span style="font-size:13px;font-weight:600;color:var(--study)">' + p.cards.length + "장 인식됨 · 미리보기</span>" +
+      (p.skipped ? '<span style="font-size:12px;color:var(--warn2)">| 가 없거나 비어 있는 ' + p.skipped + "줄은 건너뛰어요</span>" : "") +
+      p.cards.slice(0, 30).map(function (c) {
+        return '<div style="display:flex;gap:8px;font-size:13px;border-top:1px solid var(--inner);padding-top:6px">' +
+          '<span style="flex:1;font-weight:600">' + esc(c.q) + '</span><span style="flex:1;color:#FFE9B0;white-space:pre-line">' + esc(c.a) + "</span></div>";
+      }).join("") + (p.cards.length > 30 ? '<span class="hint">… 외 ' + (p.cards.length - 30) + "장</span>" : "") +
+      "</div>" +
+      (p.cards.length
+        ? '<button data-act="maBulkSave" style="height:50px;border-radius:14px;border:0;background:var(--memo);color:#1A1208;font-size:15px;font-weight:700;width:100%;margin-top:10px">' + p.cards.length + "장 한 번에 추가</button>"
+        : "");
+  }
+
+  var bulkTimer = null;
+  function parseBulkSoon() {
+    clearTimeout(bulkTimer);
+    bulkTimer = setTimeout(function () {
+      call("parseBulk", { text: S.ma.bulk }).then(function (r) {
+        S.ma.preview = r;
+        var el = document.getElementById("bulk-preview");
+        if (el) el.innerHTML = bulkPreviewHtml();
+      });
+    }, 250);
+  }
+
+  // ───────── 화면: 암기 복습 ─────────
+  function renderMemoReview() {
+    var r = S.rv;
+    if (!r) {
+      var ids0 = S.view.memo.ids.slice();
+      if (quickCard != null) {
+        // 위젯에서 본 카드를 맨 앞에, 나머지 오늘 볼 카드는 그 뒤로
+        if (quickCard && cardById(quickCard)) ids0 = [quickCard].concat(ids0.filter(function (x) { return x !== quickCard; }));
+        S.rv = r = { ids: ids0, pos: 0, shown: false, back: "memo", quick: true };
+      } else S.rv = r = { ids: ids0, pos: 0, shown: false, back: "memo" };
+    }
+    while (r.pos < r.ids.length && !cardById(r.ids[r.pos])) r.pos++;
+    var total = r.ids.length;
+    var h = '<div style="display:flex;align-items:center;gap:10px">' +
+      '<button class="iconbtn" data-act="rvClose" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px">' +
+      '<span style="color:var(--sub)">' + (r.unit ? "단원 복습" : r.quick ? "위젯 암기 카드" : "오늘 볼 카드") + '</span><span class="num" style="font-weight:600">' + Math.min(r.pos + 1, total) + " / " + total + "</span></div>" +
+      '<div class="bar" style="height:6px"><div style="height:6px;width:' + (total ? Math.round((r.pos / total) * 100) : 0) + '%;background:var(--memo)"></div></div></div></div>';
+    if (r.pos >= total) {
+      return h + '<div class="placeholder" style="color:var(--text)">' + (total ? "다 봤어요! 🎉<br><span class=\"hint\">" + total + "장 복습 완료" + (r.quick ? " · 이제 창을 닫아도 돼요" : "") + "</span>" : "오늘 볼 카드가 없어요.") + "</div>" +
+        '<button class="primary" data-act="rvClose" style="background:var(--memo);color:#1A1208">' + (r.quick ? "암기 노트 보기" : "돌아가기") + "</button>";
+    }
+    var c = cardById(r.ids[r.pos]);
+    var gap = S.view.srsIntervals[Math.min(c.stage || 0, S.view.srsIntervals.length - 1)];
+    h += '<div class="card" style="border-radius:24px;padding:20px;gap:14px;min-height:360px">' +
+      '<div style="display:flex;align-items:center;gap:8px"><span class="tag" style="background:var(--inner);color:var(--sub)">' + esc(subjectName(c.subjectId)) + " › " + esc(c.unit || "기타") + "</span>" +
+      '<button data-act="rvStar" aria-label="중요 표시" style="border:0;background:transparent;font-size:18px;color:var(--memo);min-width:32px;min-height:32px">' + (c.star ? "★" : "☆") + "</button>" +
+      '<span style="margin-left:auto;font-size:12px;color:var(--dim)">' + (c.reps ? c.reps + 1 + "번째 복습" : "처음 보는 카드") + "</span></div>" +
+      '<span style="font-size:24px;font-weight:700;line-height:1.4;margin-top:8px;white-space:pre-wrap">' + esc(c.q) + "</span>" +
+      (r.shown
+        ? '<div style="border-top:1px dashed #3A4047;padding-top:16px;font-size:18px;line-height:1.6;color:#FFE9B0;white-space:pre-wrap">' + esc(c.a) + "</div>"
+        : '<button data-act="rvShow" style="margin-top:auto;height:120px;border-radius:18px;border:1px dashed #4A3E18;background:#1E1A0E;color:var(--memo);font-size:16px;font-weight:600">머릿속으로 답해보고 탭해서 정답 보기</button>') +
+      "</div>";
+    if (r.shown) {
+      h += '<div class="two"><button data-act="rvAns" data-known="0" style="height:64px;border:1px solid #5A3A18;background:#2A1C10;color:var(--warn2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">' +
+        '<span style="font-size:16px;font-weight:700">몰랐어요</span><span style="font-size:12px;font-weight:400">내일 다시</span></button>' +
+        '<button data-act="rvAns" data-known="1" style="height:64px;background:var(--study);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">' +
+        '<span style="font-size:16px;font-weight:700">알았어요</span><span style="font-size:12px;font-weight:400">' + gap + "일 뒤에 다시</span></button></div>";
+    }
+    if (r.pos + 1 < total) {
+      h += '<button data-act="rvNext" style="height:48px;border-radius:14px;border:1px solid #4A3E18;background:transparent;color:var(--memo);font-size:15px;font-weight:600">다음 암기 카드 ›</button>';
+    }
+    h += '<span style="font-size:12px;color:var(--dim);text-align:center;line-height:1.5">알면 1일 → 3일 → 7일 → 14일 → 30일로 간격이 늘고, 모르면 다음 날 다시 나와요.</span>';
+    return h;
+  }
+
+  // ───────── 화면: 기록 ─────────
+  var STATUS_COLOR = { done: "var(--study)", today: "var(--warn2)", short: "var(--warn)", postponed: "var(--warn)", rest: "var(--dim)", future: "var(--dim)" };
+
+  function renderStats() {
+    var st = S.view.stats, wt = st.weekTotals;
+    if (!S.sc) S.sc = { round: 1, open: false };
+    var h = "<h1>기록</h1>";
+    var sPct = wt.total ? Math.round((wt.study / wt.total) * 100) : 0;
+    h += '<div class="card" style="border-radius:18px;padding:14px 16px;gap:10px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:13px;color:var(--sub)">이번 주 합계</span>' +
+      '<span style="font-size:12px;color:var(--warn2)">연속 ' + S.view.streak + "일 · 이번 달 미룬 날 " + st.postponesThisMonth + "일</span></div>" +
+      '<span class="num" style="font-size:24px;font-weight:700">' + fmtMin(wt.total) + "</span>" +
+      '<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--inner)"><div style="width:' + sPct + '%;background:var(--study)"></div><div style="width:' + (wt.total ? 100 - sPct : 0) + '%;background:var(--review)"></div></div>' +
+      '<div style="display:flex;gap:14px;font-size:12px"><span style="color:var(--study)">공부 ' + fmtMin(wt.study) + '</span><span style="color:var(--review)">복습 ' + fmtMin(wt.review) + " (" + wt.reviewPct + "%)</span></div></div>";
+
+    var doneDays = st.weekTable.filter(function (d) { return d.status === "done"; }).length;
+    h += '<div class="card" style="border-radius:18px;padding:16px;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">' +
+      '<span style="font-size:15px;font-weight:600">이번 주 계획 달성</span><span style="font-size:12px;color:var(--sub)">' + doneDays + " / 7일 완료</span></div>" +
+      st.weekTable.map(function (d) {
+        return '<div style="min-height:36px;display:flex;align-items:center;gap:10px">' +
+          '<span style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;' +
+          (d.isToday ? "background:var(--study);color:var(--bg)" : "background:var(--inner)") + '">' + d.day + "</span>" +
+          '<span style="flex:1;font-size:13px;color:#E6E9EC">' + esc(d.plan) + "</span>" +
+          '<span style="font-size:12px;font-weight:600;color:' + STATUS_COLOR[d.status] + '">' + esc(d.text) + "</span></div>";
+      }).join("") + "</div>";
+
+    var maxT = 1;
+    st.subjects.forEach(function (s) { if (s.total > maxT) maxT = s.total; });
+    h += '<div class="card" style="border-radius:18px;padding:16px;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline">' +
+      '<span style="font-size:15px;font-weight:600">과목별 시간 · 이번 달</span>' +
+      '<span style="font-size:11px;color:var(--sub)"><span style="color:var(--study)">■</span> 공부 <span style="color:var(--review)">■</span> 복습</span></div>' +
+      st.subjects.map(function (s) {
+        return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between">' +
+          '<span style="font-size:13px">' + esc(s.name) + ' <span style="color:var(--dim);font-size:11px">' + s.round + "차</span></span>" +
+          '<span class="num" style="font-size:12px;color:var(--sub)">' + h1(s.study) + "h + 복습 " + h1(s.review) + "h</span></div>" +
+          '<div style="display:flex;height:8px;border-radius:4px;background:var(--inner);overflow:hidden">' +
+          '<div style="width:' + Math.round((s.study / maxT) * 100) + '%;background:var(--study)"></div>' +
+          '<div style="width:' + Math.round((s.review / maxT) * 100) + '%;background:var(--review)"></div></div></div>';
+      }).join("") + "</div>";
+
+    h += renderScores();
+
+    h += '<div class="card" style="border-radius:18px;padding:16px;gap:12px"><span style="font-size:15px;font-weight:600">최근 공부 일지</span>' +
+      (st.journals.length
+        ? st.journals.map(function (j, i) {
+            var md = j.date.slice(5).split("-");
+            return '<div style="display:flex;flex-direction:column;gap:4px;' + (i < st.journals.length - 1 ? "border-bottom:1px solid var(--inner);padding-bottom:10px" : "") + '">' +
+              '<span style="font-size:12px;color:var(--sub)">' + Number(md[0]) + "월 " + Number(md[1]) + "일 " + j.day + (j.summary ? " · " + esc(j.summary) : "") + (j.focus ? " · 집중도 " + j.focus : "") + "</span>" +
+              (j.did ? '<span style="font-size:13px;line-height:1.5;white-space:pre-wrap">' + esc(j.did) + "</span>" : "") +
+              (j.reviewTomorrow ? '<span style="font-size:12px;color:var(--review);white-space:pre-wrap">내일 복습: ' + esc(j.reviewTomorrow) + "</span>" : "") + "</div>";
+          }).join("")
+        : '<span class="hint">아직 일지가 없어요. 타이머를 끝내면 일지를 쓸 수 있어요.</span>') + "</div>";
+    return h;
+  }
+
+  function fmtMin(m) {
+    var hh = Math.floor(m / 60), mm = m % 60;
+    return hh ? hh + "시간" + (mm ? " " + mm + "분" : "") : mm + "분";
+  }
+  function h1(m) {
+    return Math.round((m / 60) * 10) / 10;
+  }
+
+  function renderScores() {
+    var sc = S.sc, round = sc.round;
+    var list = round === 1 ? S.view.stats.scores1 : S.view.stats.scores2;
+    var subs = S.data.subjects.filter(function (s) { return s.round === round; });
+    var latest = list[0];
+    var h = '<div class="card" style="border-radius:18px;padding:16px;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<span style="font-size:15px;font-weight:600">모의고사·기출 점수</span><div class="seg" style="background:var(--inner)">' +
+      [1, 2].map(function (r) {
+        return '<button data-act="scRound" data-r="' + r + '" style="height:34px;padding:0 14px;font-size:13px;' + (round === r ? "background:var(--text);color:var(--bg)" : "") + '">' + r + "차</button>";
+      }).join("") + "</div></div>";
+    if (latest) {
+      var res = latest.result;
+      var good = res.pass;
+      h += '<div style="border-radius:14px;padding:12px 14px;background:' + (good ? "#1B2416" : "#2A1C10") + ';display:flex;flex-direction:column;gap:4px">' +
+        '<span style="font-size:12px;color:var(--sub)">' + esc(latest.label) + " · " + esc(latest.date) + "</span>" +
+        '<span style="font-size:16px;font-weight:700;color:' + (good ? "var(--study)" : "var(--warn)") + '">' + esc(res.title) + "</span>" +
+        '<span style="font-size:12px;color:#D5DADF;line-height:1.5">' + esc(res.detail) + "</span></div>";
+      h += subs.map(function (s) {
+        var it = latest.items.filter(function (x) { return x.subjectId === s.id; })[0];
+        var v = it && it.score != null ? it.score : null;
+        var color = v == null ? "var(--dim)" : v < 40 ? "var(--warn)" : v >= 60 ? "var(--study)" : "var(--exam2)";
+        var tag = v == null ? "미입력" : v < 40 ? "과락" : v >= 60 ? "안정" : "과락 탈출";
+        return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between">' +
+          '<span style="font-size:13px">' + esc(s.short) + '</span><span style="font-size:13px;font-weight:600;color:' + color + '">' + (v == null ? "-" : v + "점") + " · " + tag + "</span></div>" +
+          '<div style="position:relative;height:10px;border-radius:5px;background:var(--inner)"><div style="height:10px;border-radius:5px;width:' + (v || 0) + "%;background:" + color + '"></div>' +
+          '<div style="position:absolute;left:40%;top:-3px;width:2px;height:16px;background:var(--warn)"></div><div style="position:absolute;left:60%;top:-3px;width:2px;height:16px;background:var(--text)"></div></div></div>';
+      }).join("");
+      h += '<div style="display:flex;flex-wrap:wrap;gap:14px"><span style="font-size:11px;color:var(--sub);display:flex;align-items:center;gap:5px"><span style="width:2px;height:10px;background:var(--warn)"></span>과목별 과락 40점</span>' +
+        '<span style="font-size:11px;color:var(--sub);display:flex;align-items:center;gap:5px"><span style="width:2px;height:10px;background:var(--text)"></span>전체 평균 60점</span></div>';
+      if (list.length > 1) {
+        h += '<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--inner);padding-top:8px">' + list.map(function (x) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px"><span style="color:var(--sub)">' + esc(x.date) + " " + esc(x.label) + "</span>" +
+            '<span style="color:' + (x.result.pass ? "var(--study)" : "var(--warn2)") + '">' + (x.result.avg != null ? "평균 " + x.result.avg : "") + '</span><button class="x" style="width:32px;height:32px" data-act="scDel" data-id="' + x.id + '" aria-label="점수 삭제">✕</button></div>';
+        }).join("") + "</div>";
+      } else {
+        h += '<button class="ghostbtn" style="height:32px;font-size:12px" data-act="scDel" data-id="' + latest.id + '">이 기록 지우기</button>';
+      }
+    } else {
+      h += '<span class="hint">아직 ' + round + "차 점수 기록이 없어요. 기출을 풀고 점수를 넣으면 과락·평균을 바로 판정해 줘요.</span>";
+    }
+    if (round === 2) h += '<span style="font-size:11px;color:var(--sub);line-height:1.5">2차는 이 기준을 넘어도 선발예정인원 안에 들어야 해서, 실제 합격선은 해마다 달라질 수 있어요.</span>';
+
+    if (sc.open) {
+      h += '<div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--inner);padding-top:12px">' +
+        '<div style="display:flex;gap:8px"><input class="field" data-sc="label" placeholder="예) 2025 기출" value="' + esc(sc.label || "") + '" style="flex:1;min-width:0;height:40px">' +
+        '<input class="field" type="date" data-sc="date" value="' + esc(sc.date || S.view.today) + '" style="height:40px"></div>' +
+        subs.map(function (s) {
+          return '<label class="row" style="padding:4px 0;min-height:44px;border:0"><span class="lbl">' + esc(s.short) + "</span>" +
+            '<span><input class="field num" type="number" inputmode="decimal" min="0" max="100" data-sc-score="' + s.id + '" value="' + esc((sc.scores || {})[s.id] == null ? "" : sc.scores[s.id]) +
+            '" style="width:80px;text-align:right;height:40px"> 점</span></label>';
+        }).join("") +
+        '<div class="two"><button data-act="scCancel" style="border:1px solid var(--line);background:transparent;color:var(--text);height:44px;font-size:14px">취소</button>' +
+        '<button data-act="scSave" style="background:var(--study);color:var(--bg);height:44px;font-size:14px">저장하고 판정</button></div></div>';
+    } else {
+      h += '<button data-act="scOpen" style="height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:14px">+ 점수 기록하기</button>';
+    }
+    return h + "</div>";
+  }
+
+  // ───────── 화면: 설정 ─────────
+  var GOALS = [
+    { key: "dayMinGoal", label: "오늘 최소 목표", hint: "하루 이것만은 꼭 · 타이머 기본값", unit: "분", d: 5 },
+    { key: "reviewMinGoal", label: "하루 복습 목표", hint: "어제 공부한 과목 + 일지에 적은 것", unit: "분", d: 5 },
+    { key: "weekMinGoalHours", label: "주간 최소 목표", hint: "월요일마다 새로 시작 · 복습 포함", unit: "시간", d: 1 },
+    { key: "race.target1Hours", label: "1차 레이스 목표", hint: "1차까지 쌓을 총 공부 시간", unit: "시간", d: 10 },
+    { key: "race.target2Hours", label: "2차 레이스 목표", hint: "1차 이후 2차까지 총 시간", unit: "시간", d: 10 },
+  ];
+  var GOAL_MIN = { dayMinGoal: 5, reviewMinGoal: 5, weekMinGoalHours: 1, "race.target1Hours": 10, "race.target2Hours": 10 };
+  var ALARMS = [
+    { key: "checkin", label: "퇴근 체크인", hint: "공부하는 요일 · 오늘 할 것 알려주기" },
+    { key: "reminder", label: "저녁 리마인드", hint: "최소 목표 못 채웠으면 한 번 더" },
+    { key: "deadline", label: "마감 알림", hint: "오늘 0분이면 연속 기록 끊기기 직전 경고" },
+    { key: "weekly", label: "주간 점검", hint: "일요일 · 주간 목표 못 채웠으면" },
+  ];
+
+  function getPath(obj, path) {
+    return path.split(".").reduce(function (o, k) {
+      return o[k];
+    }, obj);
+  }
+  function setPath(obj, path, val) {
+    var ks = path.split(".");
+    var last = ks.pop();
+    ks.reduce(function (o, k) {
+      return o[k];
+    }, obj)[last] = val;
+  }
+
+  function fmtWhen(ms) {
+    if (!ms) return "";
+    var d = new Date(ms);
+    var wd = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+    var hh = (d.getHours() < 10 ? "0" : "") + d.getHours();
+    var mm = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    return d.getMonth() + 1 + "월 " + d.getDate() + "일(" + wd + ") " + hh + ":" + mm;
+  }
+
+  function renderNotifStatus() {
+    var n = S.notif;
+    if (!n) return '<span class="hint">알림 상태를 불러오는 중…</span>';
+    if (n.error) return '<span class="hint">알림 정보를 못 읽었어요: ' + esc(n.error) + "</span>";
+    if (!n.length) return '<span class="hint">예약된 알림이 없어요.</span>';
+    return (
+      '<span style="font-size:13px">예약된 알림 <b class="num">' + n.length + "개</b></span>" +
+      '<span class="hint">다음: ' + esc(fmtWhen(n[0].time)) + " · " + esc(n[0].title) + "</span>" +
+      '<span class="hint" style="color:#C3C9CF">“' + esc(n[0].body) + "”</span>"
+    );
+  }
+
+  function renderSettings() {
+    var s = S.data.settings;
+    var h = "<h1>설정</h1>";
+
+    h += '<span class="sec">시험 일정</span><div class="card">' +
+      '<label class="row"><span class="lbl"><span style="color:var(--study)">●</span> 1차 시험일</span>' +
+      '<input class="field" type="date" data-field="exam1Date" value="' + esc(s.exam1Date) + '"></label>' +
+      '<label class="row"><span class="lbl"><span style="color:var(--exam2)">●</span> 2차 시험일</span>' +
+      '<input class="field" type="date" data-field="exam2Date" value="' + esc(s.exam2Date) + '"></label></div>';
+
+    h += '<span class="sec">공부할 과목</span>' +
+      '<button class="link" data-act="subjects">' +
+      '<span class="col"><span>과목 추가 · 이름 바꾸기 · 지우기</span><span class="hint">' + esc(S.data.subjects.map(function (x) { return x.short; }).join(" · ")) + "</span></span>" +
+      '<span class="muted" style="font-size:18px">›</span></button>';
+
+    h += '<span class="sec">요일별 계획</span>' +
+      '<button class="link" data-act="weekplan" data-back="settings">' +
+      '<span class="col"><span>월~일 공부 과목 정하기</span><span class="hint">' + esc(S.view.weekPlanSummary) + "</span></span>" +
+      '<span class="muted" style="font-size:18px">›</span></button>';
+
+    h += '<span class="sec">공부하는 요일 · ‘남은 저녁’과 알림에 반영</span><div class="card days">' +
+      ["월", "화", "수", "목", "금", "토", "일"].map(function (d, i) {
+        return '<button class="day' + (s.studyDays[i] ? " on" : "") + '" data-act="day" data-i="' + i + '" aria-pressed="' + !!s.studyDays[i] + '">' + d + "</button>";
+      }).join("") + "</div>";
+
+    h += '<span class="sec">목표</span><div class="card">' +
+      GOALS.map(function (g) {
+        return '<div class="row"><div class="col"><span class="lbl">' + g.label + '</span><span class="hint">' + g.hint + "</span></div>" +
+          '<div class="step"><button data-act="goal" data-key="' + g.key + '" data-d="-' + g.d + '" aria-label="' + g.label + ' 줄이기">−</button>' +
+          '<span class="v num">' + getPath(s, g.key) + g.unit + "</span>" +
+          '<button data-act="goal" data-key="' + g.key + '" data-d="' + g.d + '" aria-label="' + g.label + ' 늘리기">+</button></div></div>';
+      }).join("") + "</div>";
+
+    if (!WEB) h += '<span class="sec">알림</span><div class="card">' +
+      ALARMS.map(function (a) {
+        var al = s.alarms[a.key];
+        return '<div class="row"><div class="col"><span class="lbl">' + a.label + '</span><span class="hint">' + a.hint + "</span></div>" +
+          '<input class="field" type="time" data-field="alarmTime" data-key="' + a.key + '" value="' + esc(al.time) + '" style="width:118px;flex-shrink:0">' +
+          '<button class="sw' + (al.on ? " on" : "") + '" role="switch" aria-checked="' + al.on + '" aria-label="' + a.label + ' 켜기" data-act="alarm" data-key="' + a.key + '"><span></span></button></div>';
+      }).join("") +
+      '<div class="row"><div class="col">' + renderNotifStatus() + "</div>" +
+      '<button class="btn" data-act="testNotif">테스트 알림</button></div></div>';
+
+    h += '<span class="sec">미루기 문구 · 누를 때마다 하나씩 랜덤으로</span><div class="card" style="padding-top:4px">' +
+      '<div class="row"><div class="col"><span class="lbl">미룰 때 이유 꼭 고르기</span><span class="hint">이유를 골라야 [그래도 미루기]가 눌려요</span></div>' +
+      '<button class="sw' + (s.requireReasonToPostpone ? " on" : "") + '" role="switch" aria-checked="' + s.requireReasonToPostpone + '" data-act="reqReason" aria-label="이유 꼭 고르기"><span></span></button></div>' +
+      s.postponePhrases.map(function (p, i) {
+        return '<div class="phrase"><span style="color:#FFE2C4">' + esc(p) + "</span>" +
+          '<button class="x" data-act="phraseDel" data-i="' + i + '" aria-label="문구 삭제">✕</button></div>';
+      }).join("") +
+      '<div class="addrow"><input data-draft="phrase" placeholder="새 문구 입력" value="' + esc(S.drafts.phrase || "") + '">' +
+      '<button data-act="phraseAdd" style="background:var(--warn);color:#1A1208">추가</button></div></div>';
+
+    h += '<span class="sec">' + (WEB ? "오늘의 명언" : "위젯 명언") + ' · 하루에 하나씩 바뀜</span><div class="card">' +
+      '<div class="row"><span class="lbl">기본 명언 ' + S.view.defaultQuoteCount + "개 함께 쓰기</span>" +
+      '<button class="sw' + (s.quotes.useDefault ? " on" : "") + '" role="switch" aria-checked="' + s.quotes.useDefault + '" data-act="quoteDefault" aria-label="기본 명언 쓰기"><span></span></button></div>' +
+      s.quotes.mine.map(function (q, i) {
+        return '<div class="phrase"><span>' + esc(q) + '</span><button class="x" data-act="quoteDel" data-i="' + i + '" aria-label="명언 삭제">✕</button></div>';
+      }).join("") +
+      '<div class="addrow"><input data-draft="quote" placeholder="내 명언 추가" value="' + esc(S.drafts.quote || "") + '">' +
+      '<button data-act="quoteAdd" style="background:var(--study);color:var(--bg)">추가</button></div></div>';
+
+    h += '<span class="sec">데이터</span><div class="card"><div class="row">' +
+      '<span style="font-size:14px;color:#D5DADF">기록은 이 폰에만 저장돼요</span>' +
+      '<button class="btn" data-act="backup">백업 내보내기</button></div>' +
+      (WEB
+        ? '<div class="row"><span class="hint" style="flex:1">브라우저의 방문 기록·사이트 데이터를 지우면 기록도 지워져요. 가끔 백업해 두세요.</span>' +
+          '<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0">백업 불러오기<input type="file" accept=".json,application/json" data-import="1" style="display:none"></label></div>'
+        : "") +
+      "</div>";
+    return h;
+  }
+
+  function render() {
+    renderTabs();
+    if (!S.data) {
+      $screen.innerHTML = '<div class="placeholder">불러오는 중…</div>';
+      return;
+    }
+    var html;
+    if (S.tab === "home" && !S.data.ui.welcomed && !(S.data.sessions || []).length) html = renderWelcome();
+    else if (S.tab === "home") html = renderHome();
+    else if (S.tab === "settings") html = renderSettings();
+    else if (S.tab === "timer") html = renderTimer();
+    else if (S.tab === "journal") html = renderJournal();
+    else if (S.tab === "weekplan") html = renderWeekPlan();
+    else if (S.tab === "subjects") html = renderSubjects();
+    else if (S.tab === "postpone") html = renderPostpone();
+    else if (S.tab === "memo") html = renderMemo();
+    else if (S.tab === "memoUnit") html = renderMemoUnit();
+    else if (S.tab === "memoAdd") html = renderMemoAdd();
+    else if (S.tab === "memoReview") html = renderMemoReview();
+    else if (S.tab === "stats") html = renderStats();
+    else html = renderHome();
+    $screen.innerHTML = html;
+  }
+
+  function apply(st) {
+    S.data = st.data;
+    S.view = st.view;
+    S.notif = st.notif;
+    if (st.view && st.view.now) S.offset = st.view.now - Date.now();
+    var a = document.activeElement;
+    if (a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text"))) return; // 입력 중이면 다시 그리지 않음
+    render();
+  }
+
+  // ───────── 저장 ─────────
+  var saveTimer = null;
+  function saveSoon() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      call("saveSettings", { settings: S.data.settings })
+        .then(function (st) {
+          apply(st);
+          toast("저장했어요");
+        })
+        .catch(function (e) {
+          toast("저장 실패: " + e.message);
+        });
+    }, 350);
+  }
+
+  function go(tab) {
+    if (tab === "journal") S.jf = null; // 들어갈 때마다 저장된 일지로 채움
+    S.tab = tab;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  var busy = false;
+  /** 요청 보내고 결과 반영. 연타 방지 */
+  function run(type, payload, after) {
+    if (busy) return;
+    busy = true;
+    call(type, payload)
+      .then(function (st) {
+        busy = false;
+        apply(st);
+        if (after) after(st);
+      })
+      .catch(function (e) {
+        busy = false;
+        toast(e.message);
+      });
+  }
+
+  function handleTimerJournal(act, el) {
+    var f = S.tf;
+    var i = Number(el.getAttribute("data-i"));
+    switch (act) {
+      // ── 과목 관리 ──
+      case "subjects":
+        S.sj = null;
+        go("subjects");
+        return true;
+      case "sjRound":
+        S.sj[i].round = Number(el.getAttribute("data-r"));
+        render();
+        return true;
+      case "sjAdd":
+        S.sj.push({ id: null, short: "", round: 1 });
+        render();
+        var ins = document.querySelectorAll("[data-sj]");
+        if (ins.length) ins[ins.length - 1].focus();
+        return true;
+      case "sjDel":
+        if (!S.sj[i].armed && S.sj[i].id) {
+          S.sj[i].armed = true;
+          render();
+          return true;
+        }
+        S.sj.splice(i, 1);
+        render();
+        return true;
+      case "sjSave":
+        run("saveSubjects", { subjects: S.sj }, function (st) {
+          S.sj = null;
+          S.tf = null;
+          toast("과목을 저장했어요" + (st.removedCards ? " · 카드 " + st.removedCards + "장 지움" : ""));
+          go("settings");
+        });
+        return true;
+      // ── 요일별 계획 ──
+      case "weekplan":
+        S.wp = null;
+        S.wpBack = el.getAttribute("data-back") || "settings";
+        go("weekplan");
+        return true;
+      case "wpSub": {
+        var id = el.getAttribute("data-id"), list = S.wp[i].subjects, k = list.indexOf(id);
+        if (k >= 0) list.splice(k, 1);
+        else list.push(id);
+        render();
+        return true;
+      }
+      case "wpReview":
+        S.wp[i].weeklyReview = !S.wp[i].weeklyReview;
+        render();
+        return true;
+      case "wpFree":
+        S.wp[i].freePick = Math.max(0, Math.min(5, S.wp[i].freePick + Number(el.getAttribute("data-d"))));
+        render();
+        return true;
+      case "wpSave":
+        run("saveWeekPlan", { weekPlan: S.wp }, function () {
+          S.wp = null;
+          toast("요일별 계획을 저장했어요");
+          go(S.wpBack || "settings");
+        });
+        return true;
+      case "pick": {
+        var fp = S.view.freePick, pid = el.getAttribute("data-id"), picks = fp.picks.slice(), at = picks.indexOf(pid);
+        if (at >= 0) picks.splice(at, 1);
+        else {
+          if (picks.length >= fp.count) return toast("오늘은 " + fp.count + "과목까지 고를 수 있어요"), true;
+          picks.push(pid);
+        }
+        run("setTodayPick", { subjects: picks }, function () {
+          S.tf = null;
+        });
+        return true;
+      }
+      // ── 암기 ──
+      case "memoFold": {
+        var sidf = el.getAttribute("data-sid");
+        S.memo.open = S.memo.open === sidf ? null : sidf;
+        render();
+        return true;
+      }
+      case "unitOpen":
+        S.mu = { subjectId: el.getAttribute("data-sid"), unit: el.getAttribute("data-unit") };
+        go("memoUnit");
+        return true;
+      case "maOpen": {
+        var sidm = el.getAttribute("data-sid") || S.data.ui.lastCardSubject || S.data.subjects[0].id;
+        S.ma = {
+          mode: el.getAttribute("data-mode") || "one",
+          subjectId: sidm,
+          unit: sidm === S.data.ui.lastCardSubject ? S.data.ui.lastCardUnit || "" : "",
+          q: "", a: "", star: false, bulk: "", preview: null, editId: null, count: 0,
+          back: el.getAttribute("data-back") || "memo",
+        };
+        go("memoAdd");
+        return true;
+      }
+      case "cardEdit": {
+        var ce = cardById(el.getAttribute("data-id"));
+        if (!ce) return true;
+        S.ma = { mode: "one", subjectId: ce.subjectId, unit: ce.unit || "", q: ce.q, a: ce.a, star: !!ce.star, editId: ce.id, back: S.tab === "memoUnit" ? "memoUnit" : "memo" };
+        go("memoAdd");
+        return true;
+      }
+      case "maMode":
+        S.ma.mode = el.getAttribute("data-mode");
+        render();
+        return true;
+      case "maStar":
+        S.ma.star = !S.ma.star;
+        render();
+        return true;
+      case "maSave": {
+        var ma = S.ma;
+        if (!ma.q.trim() || !ma.a.trim()) return toast("질문과 정답을 모두 적어 주세요"), true;
+        if (ma.editId) {
+          run("updateCard", { id: ma.editId, subjectId: ma.subjectId, unit: ma.unit, q: ma.q, a: ma.a, star: ma.star }, function () {
+            toast("고쳤어요");
+            go(ma.back || "memo");
+          });
+        } else {
+          run("addCards", { subjectId: ma.subjectId, unit: ma.unit, cards: [{ q: ma.q, a: ma.a, star: ma.star }] }, function () {
+            ma.q = "";
+            ma.a = "";
+            ma.star = false;
+            ma.count = (ma.count || 0) + 1;
+            ma.unit = S.data.ui.lastCardUnit || ma.unit;
+            render();
+            toast("저장했어요! 다음 장을 써요");
+            var qEl = document.querySelector('[data-ma="q"]');
+            if (qEl) qEl.focus();
+          });
+        }
+        return true;
+      }
+      case "maRowAdd":
+        S.ma.rows.push({ q: "", a: "" });
+        render();
+        var qs = document.querySelectorAll('[data-ma-f="q"]');
+        if (qs.length) qs[qs.length - 1].focus();
+        return true;
+      case "maRowDel":
+        S.ma.rows.splice(i, 1);
+        render();
+        return true;
+      case "maRowsSave": {
+        var rows = S.ma.rows || [];
+        var half = -1;
+        rows.forEach(function (r, n) { if (half < 0 && !!r.q.trim() !== !!r.a.trim()) half = n; });
+        if (half >= 0) return toast((half + 1) + "번째 카드에 질문과 정답을 둘 다 적어 주세요"), true;
+        var full = rows.filter(function (r) { return r.q.trim() && r.a.trim(); });
+        if (!full.length) return toast("질문과 정답을 적어 주세요"), true;
+        run("addCards", { subjectId: S.ma.subjectId, unit: S.ma.unit, cards: full }, function (st) {
+          S.ma.rows = null;
+          S.ma.count = (S.ma.count || 0) + st.added;
+          render();
+          window.scrollTo(0, 0);
+          toast(st.added + "장 저장했어요!");
+        });
+        return true;
+      }
+      case "cardDel":
+        if (!el.getAttribute("data-armed")) {
+          el.setAttribute("data-armed", "1");
+          el.textContent = "삭제";
+          el.style.color = "var(--warn)";
+          el.style.background = "#2A1C10";
+          return true;
+        }
+        run("deleteCard", { id: el.getAttribute("data-id") }, function () {
+          toast("카드를 지웠어요");
+          var box = document.getElementById("memo-results");
+          if (box) box.innerHTML = memoResultsHtml();
+        });
+        return true;
+      case "unitDel":
+        if (!el.getAttribute("data-armed")) {
+          el.setAttribute("data-armed", "1");
+          el.textContent = "정말 지울까요? 한 번 더 누르면 지워져요";
+          return true;
+        }
+        run("deleteUnit", { subjectId: S.mu.subjectId, unit: S.mu.unit }, function (st) {
+          toast(st.removed + "장을 지웠어요");
+          go("memo");
+        });
+        return true;
+      case "maBulkSave":
+        run("addCards", { subjectId: S.ma.subjectId, unit: S.ma.unit, bulkText: S.ma.bulk }, function (st) {
+          toast(st.added + "장 추가했어요" + (st.skipped ? " · " + st.skipped + "줄은 건너뜀" : ""));
+          S.ma.bulk = "";
+          S.ma.preview = null;
+          go(S.ma.back || "memo");
+        });
+        return true;
+      case "cardDelete":
+        if (!el.getAttribute("data-armed")) {
+          el.setAttribute("data-armed", "1");
+          el.textContent = "한 번 더 누르면 지워져요";
+          return true;
+        }
+        run("deleteCard", { id: S.ma.editId }, function () {
+          toast("카드를 지웠어요");
+          go(S.ma.back || "memo");
+        });
+        return true;
+      case "rvStart":
+        S.rv = { ids: S.view.memo.ids.slice(), pos: 0, shown: false, back: el.getAttribute("data-back") || "memo" };
+        go("memoReview");
+        return true;
+      case "rvUnit": {
+        var ids = S.data.cards.filter(function (c) { return c.subjectId === S.mu.subjectId && (c.unit || "") === S.mu.unit; })
+          .sort(function (a, b) { return (b.star ? 1 : 0) - (a.star ? 1 : 0); })
+          .map(function (c) { return c.id; });
+        S.rv = { ids: ids, pos: 0, shown: false, back: "memoUnit", unit: true };
+        go("memoReview");
+        return true;
+      }
+      case "rvNext":
+        // 채점하지 않고 다음 카드로 (이 카드는 나중에 다시 나와요)
+        S.rv.ids.push(S.rv.ids.splice(S.rv.pos, 1)[0]);
+        S.rv.shown = false;
+        render();
+        return true;
+      case "rvClose": {
+        var bk = S.rv && S.rv.quick ? "memo" : (S.rv && S.rv.back) || "memo";
+        S.rv = null;
+        quickCard = null;
+        go(bk);
+        return true;
+      }
+      case "rvShow":
+        S.rv.shown = true;
+        render();
+        return true;
+      case "rvStar": {
+        var cs = cardById(S.rv.ids[S.rv.pos]);
+        if (cs) run("updateCard", { id: cs.id, star: !cs.star });
+        return true;
+      }
+      case "rvAns": {
+        var cid = S.rv.ids[S.rv.pos];
+        S.rv.pos++;
+        S.rv.shown = false;
+        run("reviewCard", { id: cid, known: el.getAttribute("data-known") === "1" });
+        return true;
+      }
+      // ── 점수 ──
+      case "scRound":
+        S.sc.round = Number(el.getAttribute("data-r"));
+        S.sc.open = false;
+        render();
+        return true;
+      case "scOpen":
+        S.sc.open = true;
+        S.sc.label = "";
+        S.sc.date = S.view.today;
+        S.sc.scores = {};
+        render();
+        return true;
+      case "scCancel":
+        S.sc.open = false;
+        render();
+        return true;
+      case "scSave": {
+        var items = Object.keys(S.sc.scores || {}).map(function (k) { return { subjectId: k, score: S.sc.scores[k] }; });
+        run("saveScore", { round: S.sc.round, label: S.sc.label, date: S.sc.date, items: items }, function () {
+          S.sc.open = false;
+          render();
+          toast("점수를 저장했어요");
+        });
+        return true;
+      }
+      case "scDel":
+        if (!el.getAttribute("data-armed")) {
+          el.setAttribute("data-armed", "1");
+          el.textContent = el.textContent === "✕" ? "삭제?" : "한 번 더 누르면 지워져요";
+          return true;
+        }
+        run("deleteScore", { id: el.getAttribute("data-id") });
+        return true;
+      case "welcomeDone":
+        run("dismissWelcome", {});
+        return true;
+      // ── 백업 ──
+      case "backup":
+        run("exportBackup", {}, function () {
+          toast("백업 파일을 내보냈어요");
+        });
+        return true;
+      // ── 미루기 ──
+      case "postpone":
+        S.pp = null;
+        go("postpone");
+        return true;
+      case "ppNext":
+        S.pp.i++;
+        render();
+        return true;
+      case "ppReason":
+        S.pp.reason = el.getAttribute("data-r");
+        render();
+        return true;
+      case "ppTen": {
+        var sid = S.view.timerDefaults.study;
+        run("startTimer", { subjectId: sid, kind: "study", durationMin: 10 }, function () {
+          S.tf = null;
+          toast("좋아요! 딱 10분만 해봐요");
+          go("timer");
+        });
+        return true;
+      }
+      case "ppSkip": {
+        var s = S.data.settings;
+        if (s.requireReasonToPostpone && !S.pp.reason) return toast("미루는 이유를 먼저 골라 주세요"), true;
+        var ph = s.postponePhrases.length ? s.postponePhrases[S.pp.i % s.postponePhrases.length] : "";
+        run("postpone", { reason: S.pp.reason, phraseShown: ph }, function () {
+          toast("오늘은 쉬어요. 내일은 꼭 만나요!");
+          go("home");
+        });
+        return true;
+      }
+      case "goTimer":
+        if (!S.data.ui.activeTimer && !S.data.ui.rest) ensureTimerForm("study");
+        go("timer");
+        return true;
+      case "tfKind":
+        ensureTimerForm(el.getAttribute("data-kind"));
+        render();
+        return true;
+      case "tfMode":
+        ensureTimerForm().mode = el.getAttribute("data-mode");
+        render();
+        return true;
+      case "tfSubject": {
+        if (S.data.ui.activeTimer) return true;
+        f = ensureTimerForm();
+        var sid = el.getAttribute("data-id");
+        var at = -1;
+        f.items.forEach(function (it, n) { if (it.subjectId === sid) at = n; });
+        if (at >= 0) f.items.splice(at, 1);
+        else f.items.push({ subjectId: sid, minutes: f.kind === "review" ? S.data.settings.reviewMinGoal : S.data.settings.dayMinGoal });
+        render();
+        return true;
+      }
+      case "tfMin": {
+        f = ensureTimerForm();
+        var it = f.items[i];
+        if (it) it.minutes = clampNum(clampNum(it.minutes, 1, 600, 25) + Number(el.getAttribute("data-d")), 5, 600, 25);
+        render();
+        return true;
+      }
+      case "start": {
+        f = ensureTimerForm();
+        if (!f.items.length) return toast("과목을 골라 주세요"), true;
+        var payload = {
+          mode: f.mode,
+          kind: f.kind,
+          items: f.items.map(function (x) { return { subjectId: x.subjectId, minutes: clampNum(x.minutes, 1, 600, 25) }; }),
+          breakMin: clampNum(f.breakMin, 0, 60, 10),
+          blockMin: clampNum(f.blockMin, 5, 600, 50),
+        };
+        run("startQueue", payload, function () {
+          S.tf = null;
+          toast(f.mode === "stopwatch" ? "스톱워치 시작! 앱을 닫아도 계속 재요" : (WEB ? "시작! 앱을 닫아도 시간은 계속 가요" : "시작! 앱을 닫아도 계속 가고, 끝나면 알림이 와요"));
+        });
+        return true;
+      }
+      case "pause":
+        run("pauseTimer");
+        return true;
+      case "resume":
+        run("resumeTimer");
+        return true;
+      case "takeBreak":
+        run("takeBreak");
+        return true;
+      case "skipBlock":
+        run("skipBlock");
+        return true;
+      case "endBreak":
+        run("endBreak");
+        return true;
+      case "startNext":
+        run("startNext", {}, function () {
+          toast("다음 과목 시작! 화이팅");
+        });
+        return true;
+      case "endQueue":
+        run("endQueue", {}, function () {
+          go("journal");
+        });
+        return true;
+      case "finish":
+      case "finishStop":
+        run("finishTimer", { stop: act === "finishStop" }, function (st) {
+          S.tf = null;
+          var rec = st.saved ? (st.saved.kind === "review" ? "복습 " : "공부 ") + st.saved.minutes + "분 기록했어요" : "1분이 안 돼서 기록하지 않았어요";
+          if (st.next) {
+            toast(rec + " · 고생했어요!");
+            render();
+          } else {
+            toast(rec);
+            if (st.saved || (st.view.todayStudy + st.view.todayReview) > 0) go("journal");
+          }
+        });
+        return true;
+      case "cancelTimer":
+        // confirm()은 Scriptable WebView에서 안 뜰 수 있어서 두 번 누르기로 확인
+        if (!el.getAttribute("data-armed")) {
+          el.setAttribute("data-armed", "1");
+          el.textContent = "한 번 더 누르면 기록 없이 취소돼요";
+          el.style.color = "var(--warn)";
+          setTimeout(function () {
+            if (!el.isConnected) return;
+            el.removeAttribute("data-armed");
+            el.textContent = "기록하지 않고 취소";
+            el.style.color = "";
+          }, 3000);
+          return true;
+        }
+        run("cancelTimer", {}, function () {
+          toast("취소했어요");
+        });
+        return true;
+      case "focus":
+        ensureJournalForm().focus = Number(el.getAttribute("data-n"));
+        render();
+        return true;
+      case "saveJournal": {
+        var j = ensureJournalForm();
+        run("saveJournal", { did: j.did, reviewTomorrow: j.reviewTomorrow, focus: j.focus }, function () {
+          S.jf = null;
+          toast("일지를 저장했어요");
+          go("home");
+        });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ───────── 이벤트 ─────────
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.getAttribute("data-act");
+    var s = S.data && S.data.settings;
+    var i = Number(el.getAttribute("data-i"));
+    var key = el.getAttribute("data-key");
+
+    if (act === "tab") return go(el.getAttribute("data-tab"));
+    if (act === "todo") return toast(el.getAttribute("data-msg"));
+    if (handleTimerJournal(act, el)) return;
+    if (act === "testNotif") {
+      call("testNotification").then(function () {
+        toast("5초 뒤에 알림이 와요. 홈 화면으로 나가서 기다려 보세요.");
+      }).catch(function (err) {
+        toast("알림 실패: " + err.message);
+      });
+      return;
+    }
+    if (!s) return;
+
+    if (act === "day") s.studyDays[i] = !s.studyDays[i];
+    else if (act === "goal") {
+      var v = getPath(s, key) + Number(el.getAttribute("data-d"));
+      setPath(s, key, Math.max(GOAL_MIN[key], v));
+    } else if (act === "alarm") s.alarms[key].on = !s.alarms[key].on;
+    else if (act === "phraseDel") s.postponePhrases.splice(i, 1);
+    else if (act === "phraseAdd" || act === "quoteAdd") {
+      var dk = act === "phraseAdd" ? "phrase" : "quote";
+      var t = (S.drafts[dk] || "").trim();
+      if (!t) return toast("문구를 먼저 입력해 주세요");
+      (dk === "phrase" ? s.postponePhrases : s.quotes.mine).push(t);
+      S.drafts[dk] = "";
+      if (document.activeElement) document.activeElement.blur();
+    } else if (act === "quoteDefault") s.quotes.useDefault = !s.quotes.useDefault;
+    else if (act === "reqReason") s.requireReasonToPostpone = !s.requireReasonToPostpone;
+    else if (act === "quoteDel") s.quotes.mine.splice(i, 1);
+    else return;
+    render();
+    saveSoon();
+  });
+
+  document.addEventListener("input", function (e) {
+    var dk = e.target.getAttribute && e.target.getAttribute("data-draft");
+    if (dk) S.drafts[dk] = e.target.value;
+    var jk = e.target.getAttribute && e.target.getAttribute("data-jf");
+    if (jk) ensureJournalForm()[jk] = e.target.value;
+    var sj = e.target.getAttribute && e.target.getAttribute("data-sj");
+    if (sj != null && S.sj && S.sj[Number(sj)]) S.sj[Number(sj)].short = e.target.value;
+    var mr = e.target.getAttribute && e.target.getAttribute("data-ma-row");
+    if (mr != null && S.ma && S.ma.rows && S.ma.rows[Number(mr)]) {
+      S.ma.rows[Number(mr)][e.target.getAttribute("data-ma-f")] = e.target.value;
+      var ready = S.ma.rows.filter(function (r) { return r.q.trim() && r.a.trim(); }).length;
+      var sb = document.getElementById("rows-save");
+      if (sb) sb.textContent = ready ? ready + "장 저장" : "저장";
+    }
+    var mk = e.target.getAttribute && e.target.getAttribute("data-ma");
+    if (mk && S.ma) {
+      S.ma[mk] = e.target.value;
+      if (mk === "bulk") parseBulkSoon();
+    }
+    if (e.target.classList && e.target.classList.contains("autogrow")) {
+      e.target.style.height = "auto";
+      e.target.style.height = e.target.scrollHeight + 2 + "px";
+    }
+    if (e.target.getAttribute && e.target.getAttribute("data-memo-search")) {
+      S.memo.search = e.target.value;
+      var box = document.getElementById("memo-results");
+      if (box) box.innerHTML = memoResultsHtml();
+    }
+    var sk = e.target.getAttribute && e.target.getAttribute("data-sc");
+    if (sk) S.sc[sk] = e.target.value;
+    var ss = e.target.getAttribute && e.target.getAttribute("data-sc-score");
+    if (ss) S.sc.scores[ss] = e.target.value;
+    var tm = e.target.getAttribute && e.target.getAttribute("data-tf-min");
+    var tk = e.target.getAttribute && e.target.getAttribute("data-tf");
+    if ((tm != null || tk) && S.tf) {
+      if (tm != null && S.tf.items[Number(tm)]) S.tf.items[Number(tm)].minutes = e.target.value;
+      if (tk) S.tf[tk] = e.target.value;
+      var et = document.getElementById("end-text");
+      if (et && S.tf.mode === "timer") {
+        var total = tfTotal(S.tf);
+        et.textContent = (S.tf.items.length > 1 ? "휴식 포함 총 " + total + "분 · " : "") + "지금 시작하면 " + hhmm(nowMs() + total * 60000) + "에 끝나요";
+      }
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    // 웹앱: 백업 파일 불러오기
+    if (e.target.getAttribute && e.target.getAttribute("data-import") && e.target.files && e.target.files[0]) {
+      var file = e.target.files[0];
+      var rd = new FileReader();
+      rd.onload = function () {
+        run("importBackup", { json: String(rd.result || "") }, function () {
+          S.tf = null;
+          toast("백업을 불러왔어요");
+        });
+      };
+      rd.readAsText(file);
+      e.target.value = "";
+      return;
+    }
+    var f = e.target.getAttribute && e.target.getAttribute("data-field");
+    if (!f || !S.data) return;
+    if (f === "maSubject") {
+      S.ma.subjectId = e.target.value;
+      var dl = document.getElementById("unit-list");
+      if (dl) dl.innerHTML = unitsOf(S.ma.subjectId).map(function (u) { return '<option value="' + esc(u) + '">'; }).join("");
+      return;
+    }
+    if (f === "tfCustom") return;
+    var s = S.data.settings;
+    var val = e.target.value;
+    if (f === "exam1Date" || f === "exam2Date") {
+      if (!val) return;
+      var other = f === "exam1Date" ? s.exam2Date : s.exam1Date;
+      if ((f === "exam1Date" && val >= other) || (f === "exam2Date" && val <= other)) {
+        toast("2차 시험일은 1차보다 뒤여야 해요");
+        render();
+        return;
+      }
+      s[f] = val;
+    } else if (f === "alarmTime") {
+      if (!val) return;
+      s.alarms[e.target.getAttribute("data-key")].time = val.slice(0, 5);
+    } else return;
+    saveSoon();
+  });
+
+  // ───────── 시작 ─────────
+  try {
+    if (initial) apply(initial);
+    else render();
+  } catch (e) {
+    window.__showError("첫 화면 그리기 실패: " + (e && e.message), e && e.stack);
+  }
+  call("getState").then(apply).catch(function (e) {
+    toast("불러오기 실패: " + e.message);
+  });
+})(null, new URLSearchParams(location.search).get("screen") || "home");</script><script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script></body></html>
