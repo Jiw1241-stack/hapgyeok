@@ -1081,17 +1081,18 @@ function minutesToRecord(t, nowMs) {
   return m;
 }
 
-/** 끝내기 → 저장할 세션 (1분 미만이면 null). 날짜는 시작한 날 */
+/** 끝내기 → 저장할 세션 (1분 미만이면 null). 날짜는 시작한 날, 끝난 시각은 실제로 공부를 멈춘 때 */
 function toSession(t, nowMs, id) {
   const minutes = minutesToRecord(t, nowMs);
   if (minutes < 1) return null;
+  const stop = t.pausedAt != null ? t.pausedAt : endAt(t);
   return {
     id: id || "s" + nowMs.toString(36),
     date: dates.toDateStr(new Date(t.startedAt)),
     subjectId: t.subjectId,
     kind: t.kind,
     startedAt: t.startedAt,
-    endedAt: nowMs,
+    endedAt: stop == null ? nowMs : Math.min(nowMs, stop),
     minutes: minutes,
   };
 }
@@ -1516,7 +1517,207 @@ function postponesInMonth(data, monthPrefix) {
   return (data.postpones || []).filter((p) => p.date.slice(0, 7) === monthPrefix).length;
 }
 
-module.exports = { weekTable, weekTotals, subjectTotals, scoreList, recentJournals, postponesInMonth };
+// ───────── 공부 시간 통계 (기록 탭: 일간·주간·월간·기간·추이) ─────────
+
+function pad2(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+/** 달 더하기: ("2026-12", 1) → "2027-01" */
+function addMonths(ym, n) {
+  const k = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + n;
+  return Math.floor(k / 12) + "-" + pad2((k % 12) + 1);
+}
+function monthEnd(ym) {
+  return dates.addDays(addMonths(ym, 1) + "-01", -1);
+}
+function md(d) {
+  return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10));
+}
+function mdLong(d) {
+  return Number(d.slice(5, 7)) + "월 " + Number(d.slice(8, 10)) + "일 (" + dates.weekdayName(d) + ")";
+}
+
+/** 날짜별 { study, review, total, start, end } — start·end는 그날 0시부터의 분 (자정을 넘기면 1440 이상) */
+function dayIndex(sessions) {
+  const map = {};
+  for (const x of sessions || []) {
+    const r = map[x.date] || (map[x.date] = { study: 0, review: 0, total: 0, start: null, end: null });
+    const m = Number(x.minutes) || 0;
+    r[x.kind === "review" ? "review" : "study"] += m;
+    r.total += m;
+    if (x.startedAt && x.endedAt) {
+      const a = minuteOfDay(x.date, x.startedAt), b = minuteOfDay(x.date, x.endedAt);
+      r.start = r.start == null ? a : Math.min(r.start, a);
+      r.end = r.end == null ? b : Math.max(r.end, b);
+    }
+  }
+  return map;
+}
+function minuteOfDay(dateStr, ms) {
+  const t = new Date(ms);
+  return dates.diffDays(dateStr, dates.toDateStr(t)) * 1440 + t.getHours() * 60 + t.getMinutes();
+}
+
+function sumRange(idx, from, to) {
+  const r = { study: 0, review: 0, total: 0, days: 0, avg: 0 };
+  for (const d of Object.keys(idx)) {
+    if (d < from || d > to || !idx[d].total) continue;
+    r.study += idx[d].study;
+    r.review += idx[d].review;
+    r.total += idx[d].total;
+    r.days++;
+  }
+  r.avg = r.days ? Math.round(r.total / r.days) : 0;
+  return r;
+}
+
+function cumulative(idx, from, to) {
+  const out = [];
+  let sum = 0;
+  for (let d = from; d <= to; d = dates.addDays(d, 1)) {
+    sum += idx[d] ? idx[d].total : 0;
+    out.push(sum);
+  }
+  return out;
+}
+
+/** 기간 안의 과목별 시간 (많이 한 순). 지운 과목은 하나로 묶음 */
+function subjectsInRange(data, from, to) {
+  const rows = {};
+  for (const x of data.sessions || []) {
+    if (x.date < from || x.date > to) continue;
+    const s = (data.subjects || []).find((y) => y.id === x.subjectId);
+    const key = s ? s.id : "";
+    const r = rows[key] || (rows[key] = { name: s ? s.short : "지운 과목", study: 0, review: 0, total: 0 });
+    const m = Number(x.minutes) || 0;
+    r[x.kind === "review" ? "review" : "study"] += m;
+    r.total += m;
+  }
+  return Object.keys(rows).map((k) => rows[k]).sort((a, b) => b.total - a.total);
+}
+
+/** 앞 기간의 같은 시점까지와 비교 */
+function compare(idx, from, to, prevFrom, prevTo, todayStr, word) {
+  const upto = to < todayStr ? to : todayStr;
+  const cur = cumulative(idx, from, upto);
+  const prev = cumulative(idx, prevFrom, prevTo);
+  const full = upto === to;
+  const k = full ? prev.length - 1 : Math.min(cur.length, prev.length) - 1;
+  const at = dates.addDays(prevFrom, k);
+  return {
+    diff: cur[cur.length - 1] - prev[k],
+    label: full ? word + " 전체와 비교" : word + " " + (word === "지난주" ? dates.weekdayName(at) + "요일" : Number(at.slice(8)) + "일") + "까지와 비교",
+    prevWord: word,
+    cur: cur,
+    prev: prev,
+    len: Math.max(prev.length, dates.diffDays(from, to) + 1),
+  };
+}
+
+/**
+ * 공부 시간 통계 한 화면 분량.
+ * p: { mode: "day"|"week"|"month"|"range"|"trend", date, from, to }
+ */
+function report(data, todayStr, p) {
+  p = p || {};
+  const mode = ["day", "week", "month", "range", "trend"].indexOf(p.mode) >= 0 ? p.mode : "week";
+  const idx = dayIndex(data.sessions);
+  let date = dates.isValidDateStr(p.date) && p.date <= todayStr ? p.date : todayStr;
+  const minOf = (a, b) => sumRange(idx, a, b).total;
+  const out = { mode: mode, today: todayStr };
+  let from, to;
+
+  if (mode === "trend") {
+    const mon = dates.weekStart(todayStr), ym = todayStr.slice(0, 7);
+    out.weeks = [];
+    out.months = [];
+    for (let i = 7; i >= 0; i--) {
+      const a = dates.addDays(mon, -7 * i);
+      out.weeks.push({ label: md(a), min: minOf(a, dates.addDays(a, 6)) });
+    }
+    for (let i = 5; i >= 0; i--) {
+      const m = addMonths(ym, -i);
+      out.months.push({ label: Number(m.slice(5)) + "월", min: minOf(m + "-01", monthEnd(m)) });
+    }
+    // 요일별 평균: 최근 8주(오늘까지) 또는 첫 기록부터
+    const first = Object.keys(idx).sort()[0] || todayStr;
+    const since = first > dates.addDays(mon, -49) ? first : dates.addDays(mon, -49);
+    const sum = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0];
+    for (let d = since; d <= todayStr; d = dates.addDays(d, 1)) {
+      const w = dates.weekdayIndex(d);
+      sum[w] += idx[d] ? idx[d].total : 0;
+      cnt[w]++;
+    }
+    out.weekdays = sum.map((m, i) => ({ label: dates.WEEKDAY_NAMES[i], min: cnt[i] ? Math.round(m / cnt[i]) : 0 }));
+    return out;
+  }
+
+  if (mode === "range") {
+    to = dates.isValidDateStr(p.to) ? p.to : todayStr;
+    from = dates.isValidDateStr(p.from) ? p.from : dates.addDays(to, -6);
+    if (from > to) [from, to] = [to, from];
+    out.title = mdLong(from) + " ~ " + mdLong(to);
+  } else if (mode === "day") {
+    const ym = date.slice(0, 7), a = ym + "-01", b = monthEnd(ym);
+    const cells = [];
+    for (let i = dates.weekdayIndex(a); i > 0; i--) cells.push(null);
+    for (let d = a; d <= b; d = dates.addDays(d, 1)) cells.push({ date: d, label: String(Number(d.slice(8))), min: minOf(d, d) });
+    const next = dates.addDays(b, 1);
+    out.grid = { title: Number(ym.slice(0, 4)) + "년 " + Number(ym.slice(5)) + "월", cols: 7, heads: dates.WEEKDAY_NAMES, cells: cells, selected: date, prev: dates.addDays(a, -1), next: next <= todayStr ? next : null };
+    from = to = date;
+    out.title = mdLong(date);
+    out.sessions = (data.sessions || [])
+      .filter((x) => x.date === date)
+      .sort((x, y) => (x.startedAt || 0) - (y.startedAt || 0))
+      .map((x) => ({
+        name: ((data.subjects || []).find((s) => s.id === x.subjectId) || { short: "지운 과목" }).short,
+        kind: x.kind,
+        minutes: x.minutes,
+        start: x.startedAt ? minuteOfDay(x.date, x.startedAt) : null,
+        end: x.endedAt ? minuteOfDay(x.date, x.endedAt) : null,
+      }));
+  } else if (mode === "week") {
+    date = dates.weekStart(date);
+    // 분기에 걸친 주는 목요일이 속한 분기로
+    const quarter = (monday) => {
+      const th = dates.addDays(monday, 3);
+      return th.slice(0, 4) + "-" + Math.ceil(Number(th.slice(5, 7)) / 3);
+    };
+    const q = quarter(date);
+    let a = date;
+    while (quarter(dates.addDays(a, -7)) === q) a = dates.addDays(a, -7);
+    const cells = [];
+    let w = a;
+    for (; quarter(w) === q; w = dates.addDays(w, 7)) cells.push({ date: w, label: md(w) + " ~", min: minOf(w, dates.addDays(w, 6)) });
+    out.grid = { title: q.slice(0, 4) + "년 " + q.slice(5) + "분기", cols: 5, cells: cells, selected: date, prev: dates.addDays(a, -7), next: w <= todayStr ? w : null };
+    from = date;
+    to = dates.addDays(date, 6);
+    out.title = mdLong(from) + " ~ " + mdLong(to);
+    out.compare = compare(idx, from, to, dates.addDays(from, -7), dates.addDays(from, -1), todayStr, "지난주");
+    out.daily = dates.weekDates(from).map((d) => Object.assign({ label: dates.weekdayName(d), study: 0, review: 0, total: 0, start: null, end: null }, idx[d]));
+  } else {
+    const ym = date.slice(0, 7), y = ym.slice(0, 4);
+    const cells = [];
+    for (let i = 1; i <= 12; i++) {
+      const m = y + "-" + pad2(i);
+      cells.push({ date: m + "-01", label: i + "월", min: minOf(m + "-01", monthEnd(m)) });
+    }
+    const next = Number(y) + 1 + "-01-01";
+    out.grid = { title: y + "년", cols: 4, cells: cells, selected: ym + "-01", prev: Number(y) - 1 + "-12-01", next: next <= todayStr ? next : null };
+    from = ym + "-01";
+    to = monthEnd(ym);
+    out.title = Number(y) + "년 " + Number(ym.slice(5)) + "월";
+    const pm = addMonths(ym, -1);
+    out.compare = compare(idx, from, to, pm + "-01", monthEnd(pm), todayStr, "지난달");
+  }
+  out.from = from;
+  out.to = to;
+  out.sum = sumRange(idx, from, to);
+  out.subjects = subjectsInRange(data, from, to);
+  return out;
+}
+
+module.exports = { weekTable, weekTotals, subjectTotals, scoreList, recentJournals, postponesInMonth, report };
 
 };
 __defs["notify"]=function(module,exports){
@@ -2311,6 +2512,9 @@ function createActions(deps) {
       });
       return state();
     },
+
+    /** 공부 시간 통계 (기록 탭) */
+    studyReport: async (p) => stats.report(store.load().data, todayStr(), p),
 
     // ── 백업 ──
     exportBackup: async () => {
@@ -3445,10 +3649,174 @@ module.exports = { buildView, createActions };
   // ───────── 화면: 기록 ─────────
   var STATUS_COLOR = { done: "var(--study)", today: "var(--warn2)", short: "var(--warn)", postponed: "var(--warn)", rest: "var(--dim)", future: "var(--dim)" };
 
+  var RP_MODES = [["sum", "요약"], ["day", "일간"], ["week", "주간"], ["month", "월간"], ["range", "기간"], ["trend", "추이"]];
+
+  /** 통계 불러오기. 빨리 여러 번 눌러도 마지막 것만 보여준다 */
+  function loadReport(patch) {
+    var rp = S.rp || (S.rp = { mode: "sum", seq: 0 });
+    Object.keys(patch || {}).forEach(function (k) { rp[k] = patch[k]; });
+    if (rp.mode === "sum") return;
+    var seq = ++rp.seq;
+    call("studyReport", { mode: rp.mode, date: rp.date, from: rp.from, to: rp.to }).then(function (r) {
+      if (seq !== rp.seq) return;
+      rp.data = r;
+      if (r.mode === "range") { rp.from = r.from; rp.to = r.to; }
+      if (S.tab !== "stats") return;
+      var body = document.getElementById("rp-body");
+      if (body) {
+        body.innerHTML = reportBody(r); // 날짜 입력칸은 그대로 두고 결과만 바꿈
+        document.querySelectorAll("[data-rp]").forEach(function (inp) {
+          if (!inp.value) inp.value = r[inp.getAttribute("data-rp")];
+        });
+      }
+      else render();
+    }).catch(function (e) { toast(e.message); });
+  }
+
+  /** 좁은 칸용 시:분 */
+  function hm(m) {
+    return Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  /** 0시부터의 분 → "21:06" (자정을 넘기면 다음 날 시각) */
+  function clockOf(m) {
+    m = ((m % 1440) + 1440) % 1440;
+    return hm(m);
+  }
+
+  function rpGrid(g, today) {
+    var max = 1;
+    g.cells.forEach(function (c) { if (c && c.min > max) max = c.min; });
+    var nav = function (d, ch, label) {
+      return '<button class="x" data-act="rpDate" data-d="' + (d || "") + '" aria-label="' + label + '"' + (d ? "" : " disabled") + ' style="font-size:20px;color:var(--text);' + (d ? "" : "opacity:.25") + '">' + ch + "</button>";
+    };
+    return '<div class="card" style="border-radius:18px;padding:8px 12px 14px;gap:6px"><div style="display:flex;align-items:center;justify-content:space-between">' +
+      nav(g.prev, "‹", "이전") + '<span style="font-size:16px;font-weight:700">' + g.title + "</span>" + nav(g.next, "›", "다음") + "</div>" +
+      '<div style="display:grid;grid-template-columns:repeat(' + g.cols + ',minmax(0,1fr));gap:4px">' +
+      (g.heads || []).map(function (d) { return '<span style="text-align:center;font-size:11px;color:var(--dim)">' + d + "</span>"; }).join("") +
+      g.cells.map(function (c) {
+        if (!c) return "<span></span>";
+        var future = c.date > today, on = c.date === g.selected;
+        return '<button data-act="rpDate" data-d="' + c.date + '" aria-pressed="' + on + '"' + (future ? " disabled" : "") +
+          ' style="height:46px;padding:0;border-radius:10px;border:2px solid ' + (on ? "var(--text)" : "transparent") + ";background:" +
+          (c.min ? "rgba(166,227,90," + (0.14 + 0.36 * (c.min / max)).toFixed(2) + ")" : "var(--inner)") + ";color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;" + (future ? "opacity:.35" : "") + '">' +
+          '<span style="font-size:11px;color:' + (c.min ? "#D5DADF" : "var(--sub)") + '">' + c.label + "</span>" +
+          '<span class="num" style="font-size:12px;font-weight:700;min-height:15px">' + (c.min ? hm(c.min) : "") + "</span></button>";
+      }).join("") + '</div><span class="hint">칸 안의 숫자는 시간:분이에요. 눌러서 자세히 볼 수 있어요.</span></div>';
+  }
+
+  /** 누적 비교: 회색 = 앞 기간, 초록 선 = 이번 */
+  function rpCompare(c, mode) {
+    var W = 300, H = 96, top = 8, n = c.len;
+    var max = Math.max(1, c.cur[c.cur.length - 1], c.prev[c.prev.length - 1]);
+    var x = function (i) { return (W * i) / n; };
+    var y = function (v) { return top + (H - top) * (1 - v / max); };
+    var area = "M0 " + H, line = "";
+    c.prev.forEach(function (v, i) { area += " L" + x(i).toFixed(1) + " " + y(v).toFixed(1) + " L" + x(i + 1).toFixed(1) + " " + y(v).toFixed(1); });
+    area += " L" + x(c.prev.length).toFixed(1) + " " + H + " Z";
+    c.cur.forEach(function (v, i) { line += (i ? " L" : "M") + x(i + 0.5).toFixed(1) + " " + y(v).toFixed(1); });
+    var k = c.cur.length - 1;
+    var ticks = mode === "week" ? ["월", "화", "수", "목", "금", "토", "일"].map(function (d, i) { return [i, d]; }) : [0, 9, 19, 29].filter(function (i) { return i < n; }).map(function (i) { return [i, i + 1 + "일"]; });
+    var up = c.diff >= 0;
+    return '<div style="border-top:1px solid var(--inner);padding-top:12px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:13px;color:var(--sub)">' + c.label + "</span>" +
+      '<span class="num" style="font-size:16px;font-weight:700;color:' + (up ? "var(--study)" : "var(--warn2)") + '">' + (c.diff === 0 ? "똑같아요" : (up ? "+" : "−") + fmtMin(Math.abs(c.diff))) + "</span></div>" +
+      '<svg width="100%" viewBox="0 0 300 114" role="img" aria-label="' + c.label + '"><path d="' + area + '" fill="#3A4047"/>' +
+      '<path d="' + line + '" fill="none" stroke="#A6E35A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + x(k + 0.5).toFixed(1) + '" cy="' + y(c.cur[k]).toFixed(1) + '" r="4.5" fill="#A6E35A" stroke="#181B1F" stroke-width="2"/>' +
+      ticks.map(function (t) { return '<text x="' + x(t[0] + 0.5).toFixed(1) + '" y="110" text-anchor="' + (x(t[0] + 0.5) < 12 ? "start" : "middle") + '" font-size="10" fill="#A1A8B0">' + t[1] + "</text>"; }).join("") + "</svg>" +
+      '<span style="font-size:11px;color:var(--sub)"><span style="color:var(--study)">●</span> ' + (mode === "week" ? "이 주" : "이 달") + ' &nbsp;<span style="color:#6B737C">■</span> ' + c.prevWord + " (쌓인 시간)</span></div>";
+  }
+
+  /** 세로 막대. rows: [{label, min}] */
+  function rpBars(title, rows, hint) {
+    var max = 1;
+    rows.forEach(function (r) { if (r.min > max) max = r.min; });
+    return '<div class="card" style="border-radius:18px;padding:16px;gap:12px"><span style="font-size:15px;font-weight:600">' + title + "</span>" +
+      '<div style="display:grid;grid-template-columns:repeat(' + rows.length + ',minmax(0,1fr));gap:6px;align-items:end">' +
+      rows.map(function (r, i) {
+        var last = hint === "now" && i === rows.length - 1;
+        return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="num" style="font-size:11px;color:var(--sub)">' + (r.min ? hm(r.min) : "") + "</span>" +
+          '<div style="width:100%;max-width:28px;height:' + Math.max(3, Math.round((r.min / max) * 90)) + "px;border-radius:5px 5px 2px 2px;background:" + (!r.min ? "var(--inner)" : hint !== "now" || last ? "var(--study)" : "#5E7A3C") + '"></div>' +
+          '<span style="font-size:11px;color:' + (last ? "var(--text)" : "var(--sub)") + '">' + r.label + "</span></div>";
+      }).join("") + "</div></div>";
+  }
+
+  /** 요일마다 첫 공부 시작 ~ 마지막 끝 */
+  function rpTimes(daily) {
+    var rows = daily.filter(function (d) { return d.start != null; });
+    if (!rows.length) return "";
+    var lo = Math.floor(Math.min.apply(null, rows.map(function (d) { return d.start; })) / 60) * 60;
+    var hi = Math.ceil(Math.max.apply(null, rows.map(function (d) { return d.end; })) / 60) * 60;
+    if (hi <= lo) hi = lo + 60;
+    return '<div class="card" style="border-radius:18px;padding:16px;gap:10px"><span style="font-size:15px;font-weight:600">시작·끝낸 시각</span>' +
+      daily.map(function (d) {
+        var bar = d.start == null ? "" : '<div style="position:absolute;top:0;height:8px;border-radius:4px;background:var(--exam2);left:' + (((d.start - lo) / (hi - lo)) * 100).toFixed(1) + "%;width:" + Math.max(2, ((d.end - d.start) / (hi - lo)) * 100).toFixed(1) + '%"></div>';
+        return '<div style="display:flex;align-items:center;gap:10px"><span style="width:16px;font-size:13px">' + d.label + '</span><div style="position:relative;flex:1;height:8px;border-radius:4px;background:var(--inner);overflow:hidden">' + bar + "</div>" +
+          '<span class="num" style="width:92px;text-align:right;font-size:12px;color:var(--sub)">' + (d.start == null ? "-" : clockOf(d.start) + " ~ " + clockOf(d.end)) + "</span></div>";
+      }).join("") + "</div>";
+  }
+
+  function reportBody(r) {
+    if (r.mode === "trend") {
+      return rpBars("최근 8주", r.weeks, "now") + rpBars("최근 6개월", r.months, "now") + rpBars("요일별 하루 평균", r.weekdays) +
+        '<span class="hint">막대 위 숫자는 시간:분이에요. 요일별 평균은 최근 8주 기록으로 계산해요.</span>';
+    }
+    var s = r.sum, h = r.grid ? rpGrid(r.grid, r.today) : "";
+    var big = function (k, v, c) {
+      return '<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:13px;color:' + c + '">' + k + '</span><span class="num" style="font-size:22px;font-weight:700">' + v + "</span></div>";
+    };
+    h += '<div class="card" style="border-radius:18px;padding:16px;gap:14px"><span style="font-size:14px;font-weight:600;text-align:center">' + r.title + "</span>" +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + big("총 시간", fmtMin(s.total), "var(--study)") +
+      (r.mode === "day" ? big("복습", fmtMin(s.review), "var(--review)") : big("공부한 날 평균", fmtMin(s.avg), "var(--study)")) + "</div>" +
+      (r.mode === "day" ? "" : '<span style="font-size:12px;color:var(--sub);text-align:center">공부한 날 ' + s.days + "일 · 공부 " + fmtMin(s.study) + " · 복습 " + fmtMin(s.review) + "</span>") +
+      (r.compare ? rpCompare(r.compare, r.mode) : "") + "</div>";
+    if (r.daily) {
+      h += rpBars("요일별 시간", r.daily.map(function (d) { return { label: d.label, min: d.total }; })) + rpTimes(r.daily);
+    }
+    if (r.sessions && r.sessions.length) {
+      h += '<div class="card" style="border-radius:18px;padding:16px;gap:10px"><span style="font-size:15px;font-weight:600">공부한 순서</span>' +
+        r.sessions.map(function (x) {
+          return '<div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:4px;height:28px;border-radius:2px;background:' + (x.kind === "review" ? "var(--review)" : "var(--study)") + '"></span>' +
+            '<span style="flex:1;min-width:0">' + esc(x.name) + (x.kind === "review" ? " 복습" : "") + "</span>" +
+            '<span class="num" style="color:var(--sub);font-size:12px">' + (x.start == null || x.end == null ? "" : clockOf(x.start) + " ~ " + clockOf(x.end)) + '</span><span class="num" style="font-weight:600;min-width:56px;text-align:right">' + fmtMin(x.minutes) + "</span></div>";
+        }).join("") + "</div>";
+    }
+    if (r.subjects.length) {
+      var max = r.subjects[0].total || 1;
+      h += '<div class="card" style="border-radius:18px;padding:16px;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">과목별 시간</span>' +
+        '<span style="font-size:11px;color:var(--sub)"><span style="color:var(--study)">■</span> 공부 <span style="color:var(--review)">■</span> 복습</span></div>' +
+        r.subjects.map(function (x) {
+          return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + esc(x.name) + '</span><span class="num">' + fmtMin(x.total) + ' <span style="color:var(--dim);font-size:11px">' + Math.round((x.total / s.total) * 100) + "%</span></span></div>" +
+            '<div style="display:flex;height:8px;border-radius:4px;background:var(--inner);overflow:hidden"><div style="width:' + (x.study / max) * 100 + '%;background:var(--study)"></div><div style="width:' + (x.review / max) * 100 + '%;background:var(--review)"></div></div></div>';
+        }).join("") + "</div>";
+    } else {
+      h += '<span class="hint" style="text-align:center;padding:8px">이때는 공부 기록이 없어요. 타이머로 공부하면 여기에 쌓여요.</span>';
+    }
+    return h;
+  }
+
+  function renderReport() {
+    var rp = S.rp, r = rp.data && rp.data.mode === rp.mode ? rp.data : null, h = "";
+    if (rp.mode === "range") {
+      h += '<div class="card" style="border-radius:18px;padding:12px;gap:10px"><div style="display:flex;align-items:center;gap:6px">' +
+        ["from", "to"].map(function (k) {
+          return '<input class="field" type="date" data-rp="' + k + '" aria-label="' + (k === "from" ? "시작일" : "끝나는 날") + '" max="' + S.view.today + '" value="' + esc(rp[k] || (r ? r[k] : "")) + '" style="flex:1;min-width:0;height:40px">';
+        }).join('<span class="muted">~</span>') + "</div>" +
+        '<div style="display:flex;gap:6px">' + [[7, "최근 7일"], [30, "최근 30일"], [0, "전체"]].map(function (q) {
+          return '<button class="chip" style="flex:1;padding:0" data-act="rpQuick" data-n="' + q[0] + '">' + q[1] + "</button>";
+        }).join("") + "</div></div>";
+    }
+    return h + '<div id="rp-body" style="display:flex;flex-direction:column;gap:10px">' + (r ? reportBody(r) : '<div class="placeholder">불러오는 중…</div>') + "</div>";
+  }
+
   function renderStats() {
     var st = S.view.stats, wt = st.weekTotals;
     if (!S.sc) S.sc = { round: 1, open: false };
-    var h = "<h1>기록</h1>";
+    if (!S.rp) S.rp = { mode: "sum", seq: 0 };
+    var h = '<h1>기록</h1><div class="seg" role="group" aria-label="통계 보기">' + RP_MODES.map(function (m) {
+      var on = S.rp.mode === m[0];
+      return '<button data-act="rpMode" data-m="' + m[0] + '" aria-pressed="' + on + '" style="flex:1;padding:0;' + (on ? "background:var(--study);color:var(--bg)" : "") + '">' + m[1] + "</button>";
+    }).join("") + "</div>";
+    if (S.rp.mode !== "sum") return h + renderReport();
     var sPct = wt.total ? Math.round((wt.study / wt.total) * 100) : 0;
     h += '<div class="card" style="border-radius:18px;padding:14px 16px;gap:10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:13px;color:var(--sub)">이번 주 합계</span>' +
@@ -3741,6 +4109,7 @@ module.exports = { buildView, createActions };
     if (tab === "journal") S.jf = null; // 들어갈 때마다 저장된 일지로 채움
     S.tab = tab;
     render();
+    if (tab === "stats" && S.rp) loadReport({ date: null }); // 방금 공부한 것까지 반영
     window.scrollTo(0, 0);
   }
 
@@ -4007,6 +4376,24 @@ module.exports = { buildView, createActions };
         S.rv.pos++;
         S.rv.shown = false;
         run("reviewCard", { id: cid, known: el.getAttribute("data-known") === "1" });
+        return true;
+      }
+      // ── 공부 시간 통계 ──
+      case "rpMode":
+        S.rp.mode = el.getAttribute("data-m");
+        S.rp.date = null;
+        render();
+        loadReport();
+        return true;
+      case "rpDate":
+        loadReport({ date: el.getAttribute("data-d") });
+        return true;
+      case "rpQuick": {
+        var qn = Number(el.getAttribute("data-n")), all = S.data.sessions.map(function (x) { return x.date; }).sort();
+        S.rp.to = S.view.today;
+        S.rp.from = qn ? new Date(Date.parse(S.view.today + "T00:00:00Z") - (qn - 1) * 86400000).toISOString().slice(0, 10) : all[0] || S.view.today;
+        render();
+        loadReport();
         return true;
       }
       // ── 점수 ──
@@ -4305,6 +4692,13 @@ module.exports = { buildView, createActions };
       };
       rd.readAsText(file);
       e.target.value = "";
+      return;
+    }
+    var rk = e.target.getAttribute && e.target.getAttribute("data-rp");
+    if (rk && e.target.value) {
+      var rpp = {};
+      rpp[rk] = e.target.value;
+      loadReport(rpp);
       return;
     }
     var f = e.target.getAttribute && e.target.getAttribute("data-field");

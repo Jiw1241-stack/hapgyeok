@@ -1,5 +1,5 @@
 // sw.js — 오프라인에서도 열리게 파일을 저장해 둔다. 새 버전이 올라오면 다음에 열 때 바뀐다.
-const CACHE = "hapgyeok-aa53236d93";
+const CACHE = "hapgyeok-3025e539ef";
 const FILES = ["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
